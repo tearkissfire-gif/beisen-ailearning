@@ -1,0 +1,2808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AI 原生学习体验 · PC 端 Demo</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --primary: #5b5ff0;
+    --primary-dark: #4749d4;
+    --accent: #a855f7;
+    --ai-gradient: linear-gradient(135deg, #5b5ff0 0%, #a855f7 100%);
+    --ai-soft: linear-gradient(135deg, #eef0ff 0%, #f6f0ff 100%);
+    --bg: #f5f6f8;
+    --bg-card: #ffffff;
+    --bg-soft: #f9fafb;
+    --border: #ebedf0;
+    --text: #1f2329;
+    --text-soft: #646a73;
+    --text-mute: #8f959e;
+    --success: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; }
+
+  /* ===== Scene switcher (top bar) ===== */
+  .scene-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .scene-bar .logo {
+    font-size: 14px;
+    font-weight: 700;
+    background: var(--ai-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-right: 16px;
+    border-right: 1px solid var(--border);
+  }
+  .scene-bar .tip {
+    font-size: 12px;
+    color: var(--text-mute);
+    margin-right: auto;
+  }
+  .scene-tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .scene-tab {
+    padding: 7px 14px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-soft);
+    font-size: 13px;
+    transition: all .2s;
+    border: 1px solid transparent;
+  }
+  .scene-tab:hover { background: var(--bg-soft); }
+  .scene-tab.active {
+    background: var(--ai-gradient);
+    color: white;
+    box-shadow: 0 2px 8px rgba(91,95,240,.25);
+  }
+  .scene-tab .num {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    background: rgba(0,0,0,.05);
+    color: var(--text-mute);
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 18px;
+    margin-right: 6px;
+  }
+  .scene-tab.active .num {
+    background: rgba(255,255,255,.25);
+    color: white;
+  }
+
+  /* ===== Main layout ===== */
+  .app {
+    min-height: calc(100vh - 56px);
+    padding: 16px 24px;
+  }
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 4px;
+  }
+  .ph-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ph-back {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+    font-size: 16px;
+  }
+  .ph-title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .ph-title .sub {
+    font-size: 12px;
+    color: var(--text-mute);
+    font-weight: 400;
+    margin-left: 8px;
+  }
+  .ph-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+  .ph-progress .bar {
+    width: 120px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .ph-progress .fill {
+    height: 100%;
+    background: var(--ai-gradient);
+    border-radius: 3px;
+    transition: width .4s;
+  }
+  .ph-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .ph-rate {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    background: #fff7e6;
+    color: #d97706;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .ph-chip {
+    padding: 6px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-soft);
+  }
+
+  /* ===== Content grid ===== */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 16px;
+    height: calc(100vh - 140px);
+    min-height: 640px;
+  }
+  .video-panel, .side-panel {
+    background: var(--bg-card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== Video panel ===== */
+  .video-wrap {
+    position: relative;
+    background: #000;
+    aspect-ratio: 16 / 9;
+    flex-shrink: 0;
+  }
+  .video-canvas {
+    width: 100%; height: 100%;
+    background:
+      radial-gradient(circle at 30% 40%, rgba(236,72,153,.3), transparent 50%),
+      radial-gradient(circle at 70% 60%, rgba(59,130,246,.35), transparent 50%),
+      linear-gradient(135deg, #1e3a8a 0%, #6366f1 50%, #a855f7 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .video-canvas .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+  }
+  .video-canvas .brand .logo-a, .video-canvas .brand .logo-b {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border: 1px solid rgba(255,255,255,.4);
+    border-radius: 6px;
+    backdrop-filter: blur(8px);
+  }
+  .video-center-title {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    text-align: center;
+  }
+  .video-center-title .tag {
+    display: inline-block;
+    padding: 4px 12px;
+    background: rgba(255,255,255,.15);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+  .video-center-title h2 {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-shadow: 0 4px 20px rgba(0,0,0,.3);
+  }
+  .video-play-overlay {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.25);
+    backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 26px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  .video-wrap:hover .video-play-overlay { opacity: 1; }
+
+  .video-subtitle {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,.7);
+    backdrop-filter: blur(6px);
+    padding: 8px 18px;
+    border-radius: 6px;
+    color: white;
+    font-size: 14px;
+    max-width: 80%;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .video-subtitle .hint-dot {
+    color: #fde68a;
+    margin-right: 6px;
+  }
+
+  .video-controls {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 10px 16px 12px;
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,.7));
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .video-timeline {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,.2);
+    border-radius: 2px;
+    position: relative;
+    cursor: pointer;
+  }
+  .video-timeline .progress-fill {
+    height: 100%;
+    width: 32%;
+    background: linear-gradient(90deg, #a855f7, #ec4899);
+    border-radius: 2px;
+    position: relative;
+  }
+  .video-timeline .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: -5px; top: 50%;
+    transform: translateY(-50%);
+    width: 10px; height: 10px;
+    background: white;
+    border-radius: 50%;
+  }
+  .video-timeline .marker {
+    position: absolute;
+    top: -3px;
+    width: 10px; height: 10px;
+    background: #fde68a;
+    border-radius: 50%;
+    border: 2px solid #1e1b4b;
+  }
+  .video-ctrl-btn {
+    color: white;
+    background: transparent;
+    font-size: 14px;
+    padding: 4px 8px;
+  }
+  .time-text { font-variant-numeric: tabular-nums; opacity: .85; }
+
+  /* ===== Video bottom: chapters strip ===== */
+  .chapter-strip {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-card);
+    flex: 1;
+    overflow-y: auto;
+  }
+  .cs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .cs-head h3 {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .cs-head .diag-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--ai-soft);
+    color: var(--primary);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid rgba(91,95,240,.15);
+  }
+
+  .chapter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .chapter-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg-soft);
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all .2s;
+  }
+  .chapter-row:hover { border-color: rgba(91,95,240,.2); }
+  .chapter-row.active {
+    background: var(--ai-soft);
+    border-color: rgba(91,95,240,.3);
+  }
+  .chapter-row.mastered {
+    opacity: .75;
+  }
+  .ch-status {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+    background: var(--border);
+    color: var(--text-soft);
+  }
+  .ch-status.done { background: #d1fae5; color: #059669; }
+  .ch-status.mastered-skip { background: #e0e7ff; color: var(--primary); }
+  .ch-status.now { background: var(--ai-gradient); color: white; }
+  .ch-info { flex: 1; min-width: 0; }
+  .ch-title {
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ch-meta {
+    font-size: 11px;
+    color: var(--text-mute);
+    margin-top: 2px;
+  }
+  .ch-time {
+    font-size: 12px;
+    color: var(--text-mute);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .ch-action {
+    font-size: 11px;
+    color: var(--primary);
+    padding: 4px 10px;
+    background: white;
+    border: 1px solid rgba(91,95,240,.3);
+    border-radius: 6px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .ch-tag {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .ch-tag.skip { background: #e0e7ff; color: var(--primary); }
+  .ch-tag.hot { background: #fef3c7; color: #d97706; }
+
+  /* ===== Side panel ===== */
+  .side-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+  .side-tab {
+    padding: 14px 12px;
+    font-size: 13px;
+    color: var(--text-soft);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    font-weight: 500;
+    position: relative;
+    white-space: nowrap;
+  }
+  .side-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 600;
+  }
+  .side-tab .tab-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--danger);
+    border-radius: 50%;
+    margin-left: 4px;
+    vertical-align: super;
+  }
+  .side-tab.new-tab::after {
+    content: 'NEW';
+    position: absolute;
+    top: 4px; right: -2px;
+    font-size: 8px;
+    background: var(--ai-gradient);
+    color: white;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-weight: 700;
+    letter-spacing: .5px;
+  }
+
+  .side-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+  }
+  .side-body::-webkit-scrollbar { width: 4px; }
+  .side-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .side-pane { display: none; }
+  .side-pane.active { display: block; }
+
+  /* Summary pane */
+  .sp-block { margin-bottom: 22px; }
+  .sp-block h4 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp-block p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-soft);
+  }
+  .kp-list .kp-line {
+    padding: 12px;
+    margin-bottom: 8px;
+    background: var(--bg-soft);
+    border-radius: 10px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .kp-list .kp-line:hover { background: var(--ai-soft); }
+  .kp-list .kp-time {
+    font-size: 11px;
+    color: var(--primary);
+    background: white;
+    padding: 3px 8px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .kp-list .kp-content { flex: 1; }
+  .kp-list .kp-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .kp-list .kp-desc {
+    font-size: 12px;
+    color: var(--text-soft);
+    line-height: 1.5;
+  }
+
+  /* ===== Flashcard overlay (on video) ===== */
+  .flash-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(30, 27, 75, .85);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    z-index: 5;
+  }
+  .flash-overlay.show { display: flex; }
+  .flash-wrap {
+    width: 100%;
+    max-width: 560px;
+    color: white;
+  }
+  .fo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .fo-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .fo-head-left .tag {
+    background: rgba(255,255,255,.15);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    backdrop-filter: blur(8px);
+  }
+  .fo-skip {
+    font-size: 12px;
+    color: rgba(255,255,255,.7);
+    background: transparent;
+  }
+  .fo-progress {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .fo-dot {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255,255,255,.15);
+  }
+  .fo-dot.done { background: var(--success); }
+  .fo-dot.current { background: linear-gradient(90deg, #a855f7, #ec4899); }
+
+  .fc-card {
+    background: white;
+    color: var(--text);
+    padding: 28px 28px 24px;
+    border-radius: 18px;
+    min-height: 280px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .fc-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--ai-gradient);
+  }
+  .fc-label {
+    font-size: 11px;
+    color: var(--primary);
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fc-label .kp-tag {
+    background: rgba(91,95,240,.1);
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 10px;
+  }
+  .fc-q {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+  .fc-blank {
+    display: inline-block;
+    min-width: 90px;
+    border-bottom: 2px solid var(--primary);
+    padding: 0 8px;
+    margin: 0 3px;
+    color: var(--primary);
+  }
+  .fc-blank.filled {
+    border-bottom-style: dashed;
+    color: var(--text);
+    font-weight: 700;
+  }
+  .fc-hint {
+    font-size: 12px;
+    color: var(--text-soft);
+    padding: 10px 12px;
+    background: var(--ai-soft);
+    border-radius: 8px;
+    line-height: 1.5;
+  }
+  .fc-answer {
+    display: none;
+    padding: 14px;
+    background: #f0fdf4;
+    border-radius: 10px;
+    border: 1px solid #bbf7d0;
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #065f46;
+  }
+  .fc-answer.show { display: block; }
+  .fc-answer strong { color: #047857; }
+
+  .fc-actions {
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+  }
+  .fc-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--text);
+    transition: all .2s;
+    cursor: pointer;
+  }
+  .fc-btn:hover { border-color: var(--primary); }
+  .fc-btn.primary {
+    background: var(--ai-gradient);
+    color: white;
+    border: none;
+    box-shadow: 0 4px 12px rgba(91,95,240,.25);
+  }
+  .fc-btn.soft {
+    background: var(--bg-soft);
+  }
+  .fc-btn .sub {
+    display: block;
+    font-size: 10px;
+    font-weight: 400;
+    opacity: .7;
+    margin-top: 2px;
+  }
+
+  .fo-foot {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,.6);
+  }
+  .fo-foot strong { color: white; }
+
+  /* ===== Interactive Lab (replaces video area) ===== */
+  .lab-wrap {
+    flex: 1;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+    color: white;
+    padding: 20px 24px;
+    overflow-y: auto;
+    position: relative;
+    display: none;
+    flex-direction: column;
+  }
+  .lab-wrap.show { display: flex; }
+  .lab-wrap::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(168,85,247,.15), transparent 40%),
+      radial-gradient(circle at 80% 60%, rgba(59,130,246,.15), transparent 40%);
+    pointer-events: none;
+  }
+  .lab-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .lab-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .lab-head-left .lab-badge {
+    padding: 4px 10px;
+    background: rgba(168,85,247,.2);
+    border: 1px solid rgba(168,85,247,.4);
+    border-radius: 20px;
+    font-size: 11px;
+    color: #e9d5ff;
+    font-weight: 600;
+  }
+  .lab-head-left h3 {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .lab-head-left .sub {
+    font-size: 12px;
+    color: rgba(255,255,255,.5);
+    margin-left: 4px;
+  }
+  .lab-close {
+    padding: 6px 12px;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 8px;
+    color: white;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .lab-task {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .lab-task-label {
+    font-size: 11px;
+    color: rgba(255,255,255,.5);
+    margin-bottom: 8px;
+    letter-spacing: .5px;
+  }
+  .lab-task-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lab-pill {
+    padding: 7px 14px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 20px;
+    font-size: 12px;
+    color: rgba(255,255,255,.8);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .lab-pill:hover { background: rgba(255,255,255,.12); }
+  .lab-pill.active {
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 4px 12px rgba(168,85,247,.4);
+  }
+
+  /* Agent architecture visualization */
+  .lab-canvas {
+    background: rgba(0,0,0,.2);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 14px;
+    position: relative;
+    min-height: 180px;
+  }
+  .lab-flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+  .lab-module {
+    position: relative;
+    background: rgba(255,255,255,.05);
+    border: 1.5px solid rgba(255,255,255,.15);
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+    transition: all .3s;
+  }
+  .lab-module.on {
+    background: rgba(168,85,247,.12);
+    border-color: rgba(168,85,247,.5);
+    box-shadow: 0 0 20px rgba(168,85,247,.2);
+  }
+  .lab-module.running {
+    background: rgba(168,85,247,.2);
+    border-color: #a855f7;
+    box-shadow: 0 0 30px rgba(168,85,247,.5);
+    animation: modulePulse 1.2s ease-in-out infinite;
+  }
+  .lab-module.off {
+    opacity: .3;
+    background: rgba(255,255,255,.02);
+  }
+  @keyframes modulePulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+  .lab-module .m-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+  }
+  .lab-module .m-name {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .lab-module .m-en {
+    font-size: 10px;
+    color: rgba(255,255,255,.5);
+    margin-bottom: 10px;
+  }
+  .lab-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: rgba(255,255,255,.7);
+    cursor: pointer;
+  }
+  .toggle-switch {
+    width: 28px;
+    height: 16px;
+    background: rgba(255,255,255,.15);
+    border-radius: 8px;
+    position: relative;
+    transition: background .2s;
+  }
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 12px; height: 12px;
+    background: white;
+    border-radius: 50%;
+    transition: left .2s;
+  }
+  .lab-module.on .toggle-switch {
+    background: #a855f7;
+  }
+  .lab-module.on .toggle-switch::after {
+    left: 14px;
+  }
+
+  .lab-arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    position: relative;
+    height: 2px;
+  }
+  .lab-arrow::before {
+    content: '';
+    width: 100%;
+    height: 2px;
+    background: rgba(255,255,255,.2);
+    background-image: linear-gradient(90deg, rgba(255,255,255,.2) 50%, transparent 50%);
+    background-size: 8px 2px;
+  }
+  .lab-arrow.flowing::before {
+    background: linear-gradient(90deg, transparent, #a855f7, transparent);
+    background-size: 60% 2px;
+    background-repeat: no-repeat;
+    animation: flowMove 1.2s linear infinite;
+  }
+  @keyframes flowMove {
+    0% { background-position: -100% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Run button */
+  .lab-run-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .lab-run {
+    padding: 11px 22px;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(168,85,247,.4);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lab-run:hover { transform: translateY(-1px); }
+  .lab-run:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .lab-run .spin {
+    display: none;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  .lab-run.running .spin { display: inline-block; }
+  .lab-run.running .icon { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .lab-reset {
+    padding: 10px 16px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 10px;
+    color: rgba(255,255,255,.8);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .lab-status {
+    margin-left: auto;
+    font-size: 12px;
+    color: rgba(255,255,255,.5);
+  }
+  .lab-status strong { color: white; }
+
+  /* Trace log */
+  .lab-trace {
+    background: rgba(0,0,0,.35);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: 'SF Mono', 'Monaco', Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    max-height: 200px;
+    overflow-y: auto;
+    color: rgba(255,255,255,.85);
+  }
+  .lab-trace::-webkit-scrollbar { width: 4px; }
+  .lab-trace::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 2px; }
+  .trace-line {
+    display: flex;
+    gap: 10px;
+    padding: 2px 0;
+  }
+  .trace-time {
+    color: rgba(255,255,255,.35);
+    flex-shrink: 0;
+    min-width: 46px;
+  }
+  .trace-tag {
+    flex-shrink: 0;
+    padding: 0 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    min-width: 54px;
+    text-align: center;
+  }
+  .trace-tag.plan { background: rgba(168,85,247,.25); color: #d8b4fe; }
+  .trace-tag.tool { background: rgba(59,130,246,.25); color: #93c5fd; }
+  .trace-tag.mem  { background: rgba(20,184,166,.25); color: #5eead4; }
+  .trace-tag.ok   { background: rgba(34,197,94,.25); color: #86efac; }
+  .trace-tag.err  { background: rgba(239,68,68,.25); color: #fca5a5; }
+  .trace-msg { flex: 1; color: rgba(255,255,255,.9); }
+  .trace-msg em { color: #e9d5ff; font-style: normal; }
+
+  /* Result card */
+  .lab-result {
+    margin-top: 14px;
+    padding: 14px;
+    background: rgba(34,197,94,.1);
+    border: 1px solid rgba(34,197,94,.3);
+    border-radius: 12px;
+    display: none;
+  }
+  .lab-result.show { display: block; }
+  .lab-result.fail {
+    background: rgba(239,68,68,.1);
+    border-color: rgba(239,68,68,.3);
+  }
+  .lab-result-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .lab-result-body {
+    font-size: 12px;
+    line-height: 1.7;
+    color: rgba(255,255,255,.9);
+  }
+  .lab-result-body strong { color: white; }
+
+  /* ===== Diagnostic modal ===== */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(17,22,31,.45);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-box {
+    background: white;
+    border-radius: 16px;
+    width: 640px;
+    max-width: 100%;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,.2);
+  }
+  .modal-head {
+    padding: 24px 28px 18px;
+    background: var(--ai-soft);
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-head .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: rgba(91,95,240,.12);
+    color: var(--primary);
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .modal-head h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .modal-head p {
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+  .modal-body {
+    padding: 24px 28px;
+  }
+  .diag-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .diag-progress .step-label {
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+  .diag-progress .bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .diag-progress .fill {
+    height: 100%;
+    width: 60%;
+    background: var(--ai-gradient);
+  }
+  .diag-q {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .diag-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .diag-opt {
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    transition: all .2s;
+  }
+  .diag-opt:hover { border-color: var(--primary); background: var(--ai-soft); }
+  .diag-opt.selected {
+    border-color: var(--primary);
+    background: var(--ai-soft);
+  }
+  .diag-opt .key {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: var(--bg-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-soft);
+    flex-shrink: 0;
+  }
+  .diag-opt.selected .key {
+    background: var(--ai-gradient);
+    color: white;
+  }
+  .modal-foot {
+    padding: 16px 28px;
+    background: var(--bg-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+  }
+  .mf-tip {
+    font-size: 12px;
+    color: var(--text-mute);
+  }
+  .mf-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn.primary {
+    background: var(--ai-gradient);
+    color: white;
+    border: none;
+    box-shadow: 0 4px 10px rgba(91,95,240,.2);
+  }
+
+  /* Diagnostic result */
+  .diag-result-head {
+    text-align: center;
+    padding: 30px 28px 16px;
+  }
+  .diag-result-head .score {
+    font-size: 48px;
+    font-weight: 700;
+    background: var(--ai-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.1;
+  }
+  .diag-result-head .score-unit {
+    font-size: 16px;
+    color: var(--text-soft);
+    margin-left: 4px;
+  }
+  .diag-result-head h3 {
+    font-size: 18px;
+    margin: 8px 0 4px;
+  }
+  .diag-result-head p {
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+  .diag-plan {
+    padding: 16px 28px 4px;
+  }
+  .diag-plan h4 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .plan-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+    border: 1px solid var(--border);
+  }
+  .plan-row.skip { background: #f0fdf4; border-color: #bbf7d0; }
+  .plan-row.hot { background: #fef3c7; border-color: #fde68a; }
+  .plan-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-weight: 600;
+  }
+  .plan-row.skip .plan-badge { background: #22c55e; color: white; }
+  .plan-row.hot .plan-badge { background: #f59e0b; color: white; }
+  .plan-row.normal .plan-badge { background: #e5e7eb; color: var(--text-soft); }
+  .plan-name { flex: 1; font-size: 13px; font-weight: 500; }
+  .plan-time { font-size: 12px; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+
+  /* ===== Quiz overlay on video ===== */
+  .quiz-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,.75);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    z-index: 5;
+  }
+  .quiz-overlay.show { display: flex; }
+  .quiz-card {
+    background: white;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 540px;
+    overflow: hidden;
+  }
+  .qc-head {
+    padding: 18px 24px;
+    background: var(--ai-gradient);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .qc-head .lbl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .qc-head .timer {
+    font-size: 12px;
+    opacity: .9;
+    font-variant-numeric: tabular-nums;
+    padding: 4px 10px;
+    background: rgba(255,255,255,.15);
+    border-radius: 6px;
+  }
+  .qc-body {
+    padding: 22px 24px 20px;
+  }
+  .qc-meta {
+    font-size: 11px;
+    color: var(--text-mute);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .qc-meta .dot { width: 4px; height: 4px; background: var(--text-mute); border-radius: 50%; }
+  .qc-q {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .qc-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .qc-opt {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--bg-soft);
+    cursor: pointer;
+    font-size: 13px;
+    border: 1.5px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all .2s;
+  }
+  .qc-opt:hover { background: var(--ai-soft); }
+  .qc-opt.correct {
+    background: #f0fdf4;
+    border-color: #86efac;
+  }
+  .qc-opt.wrong {
+    background: #fef2f2;
+    border-color: #fca5a5;
+  }
+  .qc-opt .opt-key {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-soft);
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .qc-opt.correct .opt-key { background: var(--success); color: white; border: none; }
+  .qc-opt.wrong .opt-key { background: var(--danger); color: white; border: none; }
+  .qc-feedback {
+    padding: 12px 14px;
+    background: var(--ai-soft);
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text);
+    margin-top: 14px;
+    display: none;
+  }
+  .qc-feedback.show { display: block; }
+  .qc-feedback strong { color: var(--primary); }
+  .qc-foot {
+    padding: 14px 24px;
+    background: var(--bg-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .qc-foot .hint {
+    font-size: 12px;
+    color: var(--text-mute);
+  }
+
+  /* ===== Scene 4: Complete ===== */
+  .complete-hero {
+    text-align: center;
+    padding: 40px 20px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .celebrate-icon {
+    width: 64px; height: 64px;
+    margin: 0 auto 14px;
+    border-radius: 20px;
+    background: var(--ai-gradient);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    box-shadow: 0 16px 36px rgba(91,95,240,.3);
+  }
+  .complete-hero h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .complete-hero p {
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+  .complete-stats {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0 0;
+    justify-content: center;
+  }
+  .cs-stat {
+    padding: 10px 20px;
+    background: var(--bg-soft);
+    border-radius: 10px;
+    text-align: center;
+  }
+  .cs-num {
+    font-size: 20px;
+    font-weight: 700;
+    background: var(--ai-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .cs-lbl {
+    font-size: 11px;
+    color: var(--text-soft);
+    margin-top: 2px;
+  }
+
+  /* Review timeline in video panel area */
+  .review-section {
+    padding: 20px;
+  }
+  .review-section h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .review-section .sub {
+    font-size: 12px;
+    color: var(--text-soft);
+    margin-bottom: 16px;
+  }
+  .review-timeline {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .rev-step {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 8px;
+  }
+  .rev-step::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    right: -50%;
+    height: 2px;
+    background: var(--border);
+    z-index: 0;
+  }
+  .rev-step:last-child::before { display: none; }
+  .rev-step .dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-soft);
+    z-index: 1;
+    position: relative;
+  }
+  .rev-step.active .dot {
+    background: var(--ai-gradient);
+    color: white;
+    border: none;
+    box-shadow: 0 4px 12px rgba(91,95,240,.3);
+  }
+  .rev-step.done .dot {
+    background: var(--success);
+    color: white;
+    border: none;
+  }
+  .rev-step .label {
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  .rev-step .desc {
+    font-size: 11px;
+    color: var(--text-mute);
+    margin-top: 2px;
+    text-align: center;
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .action-tile {
+    padding: 16px;
+    background: var(--bg-soft);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .at-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  .at-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .at-desc { font-size: 11px; color: var(--text-soft); line-height: 1.5; margin-bottom: 10px; }
+  .at-btn {
+    font-size: 12px;
+    padding: 6px 12px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .at-btn.primary { background: var(--ai-gradient); color: white; border: none; }
+
+  /* Post-learning sidebar: task + share */
+  .task-card {
+    background: linear-gradient(135deg, #fff7e6 0%, #fef3c7 100%);
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .tc-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    background: #f59e0b;
+    color: white;
+    border-radius: 4px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .tc-title { font-size: 14px; font-weight: 700; color: #92400e; margin-bottom: 6px; }
+  .tc-desc { font-size: 12px; color: #b45309; line-height: 1.6; margin-bottom: 10px; }
+  .tc-meta { display: flex; gap: 10px; font-size: 11px; color: #92400e; margin-bottom: 12px; }
+  .tc-meta span { display: flex; align-items: center; gap: 3px; }
+
+  .share-card {
+    background: var(--ai-gradient);
+    border-radius: 12px;
+    padding: 18px;
+    color: white;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .share-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(255,255,255,.2), transparent);
+    border-radius: 50%;
+  }
+  .sh-date { font-size: 11px; opacity: .85; margin-bottom: 4px; position: relative; }
+  .sh-course { font-size: 14px; font-weight: 700; margin-bottom: 14px; position: relative; }
+  .sh-point {
+    font-size: 11px;
+    background: rgba(255,255,255,.15);
+    backdrop-filter: blur(4px);
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    line-height: 1.5;
+    position: relative;
+  }
+  .sh-quote {
+    font-size: 12px;
+    font-style: italic;
+    padding-left: 10px;
+    border-left: 2px solid rgba(255,255,255,.5);
+    margin-top: 12px;
+    line-height: 1.5;
+    position: relative;
+  }
+
+  /* ===== Ask AI float btn on video panel ===== */
+  .ask-ai-btn {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    padding: 7px 14px;
+    background: rgba(255,255,255,.15);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 20px;
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    z-index: 3;
+  }
+  .ask-ai-btn .sparkle {
+    background: var(--ai-gradient);
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="scene-bar">
+  <div class="logo">北森 AI Family · 学习体验</div>
+  <div class="tip">点击切换 4 个关键场景（学前 / 学中·弹题 / 学中·闪卡 / 学后·复盘）</div>
+  <div class="scene-tabs">
+    <button class="scene-tab active" onclick="setScene(1)"><span class="num">1</span>学前 · 诊断豁免</button>
+    <button class="scene-tab" onclick="setScene(2)"><span class="num">2</span>学中 · 弹题暂停</button>
+    <button class="scene-tab" onclick="setScene(3)"><span class="num">3</span>学中 · 随堂闪卡</button>
+    <button class="scene-tab" onclick="setScene(4)"><span class="num">4</span>学中 · 互动实验</button>
+    <button class="scene-tab" onclick="setScene(5)"><span class="num">5</span>学后 · 复习计划</button>
+  </div>
+</div>
+
+<div class="app">
+  <div class="page-header">
+    <div class="ph-left">
+      <div class="ph-back">‹</div>
+      <div class="ph-title">
+        2026 AI 新技术趋势洞察
+        <span class="sub">讲师学习 · AI Family 出品</span>
+      </div>
+    </div>
+    <div class="ph-progress">
+      <span id="progressLabel">学习进度</span>
+      <div class="bar"><div class="fill" id="progressFill" style="width:32%"></div></div>
+      <span id="progressNum">32%</span>
+    </div>
+    <div class="ph-right">
+      <div class="ph-chip">完成进度 32%</div>
+      <div class="ph-rate">★ 9.8 分</div>
+      <div class="ph-chip">🔔</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <!-- ========== LEFT: Video panel ========== -->
+    <div class="video-panel" id="videoPanel">
+
+      <!-- Interactive Lab (shown in scene 4) -->
+      <div class="lab-wrap" id="labWrap">
+        <div class="lab-head">
+          <div class="lab-head-left">
+            <span class="lab-badge">🧪 动手实验</span>
+            <h3>Agent 三要素互动沙盒</h3>
+            <span class="sub">· 可关掉某个模块，看 Agent 会怎么失败</span>
+          </div>
+          <button class="lab-close" onclick="setScene(3)">返回视频 ‹</button>
+        </div>
+
+        <div class="lab-task">
+          <div class="lab-task-label">① 选择一个真实任务让 Agent 执行</div>
+          <div class="lab-task-pills" id="taskPills">
+            <div class="lab-pill active" data-task="resume">筛选10份简历并约面试</div>
+            <div class="lab-pill" data-task="report">撰写 Q2 竞品分析报告</div>
+            <div class="lab-pill" data-task="complaint">处理客户投诉并闭环跟进</div>
+          </div>
+        </div>
+
+        <div class="lab-canvas">
+          <div class="lab-task-label" style="margin-bottom:14px;">② 配置 Agent 三个模块（点击开关可关闭某个模块）</div>
+          <div class="lab-flow">
+            <div class="lab-module on" data-mod="plan" onclick="toggleMod(this)">
+              <div class="m-icon">🧠</div>
+              <div class="m-name">任务规划</div>
+              <div class="m-en">Planning</div>
+              <div class="lab-toggle">
+                <div class="toggle-switch"></div>
+                <span>已启用</span>
+              </div>
+            </div>
+            <div class="lab-arrow" id="arrow1"></div>
+            <div class="lab-module on" data-mod="tool" onclick="toggleMod(this)">
+              <div class="m-icon">🔧</div>
+              <div class="m-name">工具调用</div>
+              <div class="m-en">Tool Use</div>
+              <div class="lab-toggle">
+                <div class="toggle-switch"></div>
+                <span>已启用</span>
+              </div>
+            </div>
+            <div class="lab-arrow" id="arrow2"></div>
+            <div class="lab-module on" data-mod="mem" onclick="toggleMod(this)">
+              <div class="m-icon">💾</div>
+              <div class="m-name">长期记忆</div>
+              <div class="m-en">Memory</div>
+              <div class="lab-toggle">
+                <div class="toggle-switch"></div>
+                <span>已启用</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-run-row">
+          <button class="lab-run" id="labRunBtn" onclick="runAgent()">
+            <span class="spin"></span>
+            <span class="icon">▶</span>
+            <span id="labRunLabel">启动 Agent</span>
+          </button>
+          <button class="lab-reset" onclick="resetLab()">重置实验</button>
+          <div class="lab-status" id="labStatus">待运行 · <strong>3 / 3 模块启用</strong></div>
+        </div>
+
+        <div class="lab-trace" id="labTrace">
+          <div class="trace-line">
+            <span class="trace-time">00:00</span>
+            <span class="trace-tag" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);">READY</span>
+            <span class="trace-msg">等待启动...点击"启动 Agent"查看执行全过程</span>
+          </div>
+        </div>
+
+        <div class="lab-result" id="labResult">
+          <div class="lab-result-head" id="labResultHead">✓ 任务完成</div>
+          <div class="lab-result-body" id="labResultBody"></div>
+        </div>
+      </div>
+
+      <div class="video-wrap" id="videoWrap">
+        <div class="video-canvas">
+          <div class="video-center-title">
+            <div class="tag">AI 重新定义 HR 的工作方式</div>
+            <h2>2026 AI 新技术趋势洞察</h2>
+          </div>
+        </div>
+        <div class="ask-ai-btn">
+          <span class="sparkle">✦</span>
+          AI 伴学
+        </div>
+        <div class="video-subtitle" id="videoSubtitle">
+          <span class="hint-dot">●</span>
+          整个 AI 呢产生了巨大的技术上的突破啊
+        </div>
+        <div class="video-play-overlay">▶</div>
+
+        <!-- Flashcard overlay (scene 3) -->
+        <div class="flash-overlay" id="flashOverlay">
+          <div class="flash-wrap">
+            <div class="fo-head">
+              <div class="fo-head-left">
+                <span>✦ 章节已学完 · 随堂闪卡</span>
+                <span class="tag">AI Agent 技术突破</span>
+              </div>
+              <button class="fo-skip" onclick="closeFlash()">稍后复习 ›</button>
+            </div>
+            <div class="fo-progress">
+              <div class="fo-dot done"></div>
+              <div class="fo-dot done"></div>
+              <div class="fo-dot current"></div>
+              <div class="fo-dot"></div>
+              <div class="fo-dot"></div>
+            </div>
+            <div class="fc-card">
+              <div class="fc-label">
+                <span>📝 闪卡 3 / 5 · 填空式提取</span>
+                <span class="kp-tag">知识点：Agent 三要素</span>
+              </div>
+              <div class="fc-q">
+                AI Agent 三大核心要素是：<br>
+                <span class="fc-blank" id="blank1"></span>、
+                <span class="fc-blank" id="blank2"></span>、
+                <span class="fc-blank" id="blank3"></span>
+              </div>
+              <div class="fc-hint" id="fcHint">
+                💡 先闭上眼睛回忆一下，想不起来再翻看答案 —— 主动提取比重看一遍记得牢 3 倍。
+              </div>
+              <div class="fc-answer" id="fcAnswer">
+                <strong>✓ 正确答案：</strong>任务规划（Planning）、工具调用（Tool Use）、长期记忆（Memory）<br>
+                <span style="opacity:.8;">对应视频 07:25 - 13:40，Agent 区别于大模型的根本——不只是"能想"，还要"能干"。</span>
+              </div>
+              <div class="fc-actions" id="fcActions1">
+                <button class="fc-btn" onclick="revealFlash()">翻看答案</button>
+                <button class="fc-btn primary" onclick="showRating()">我会了 ›</button>
+              </div>
+              <div class="fc-actions" id="fcActions2" style="display:none;">
+                <button class="fc-btn soft" onclick="rateFlash('hard')">
+                  不熟悉
+                  <span class="sub">明早再推一次</span>
+                </button>
+                <button class="fc-btn soft" onclick="rateFlash('ok')">
+                  想起来了
+                  <span class="sub">D+3 再巩固</span>
+                </button>
+                <button class="fc-btn primary" onclick="rateFlash('easy')">
+                  完全掌握
+                  <span class="sub">进入长期复习</span>
+                </button>
+              </div>
+            </div>
+            <div class="fo-foot">
+              完成本组 5 张后进入 <strong>艾宾浩斯复习队列</strong>，明早 9 点推第一次巩固
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz overlay (visible only in scene 2) -->
+        <div class="quiz-overlay" id="quizOverlay">
+          <div class="quiz-card">
+            <div class="qc-head">
+              <div class="lbl">⚡ 学习校验 · 答对继续</div>
+              <div class="timer" id="qTimer">00:18</div>
+            </div>
+            <div class="qc-body">
+              <div class="qc-meta">
+                <span>知识点</span><span class="dot"></span>
+                <span>AI Agent 技术突破</span><span class="dot"></span>
+                <span>07:42</span>
+              </div>
+              <div class="qc-q">
+                视频中提到 AI Agent 相比传统大模型的核心突破是"能干活"。<br>以下哪一项<strong>不属于</strong> AI Agent 三大技术要素？
+              </div>
+              <div class="qc-opts" id="quizOpts">
+                <div class="qc-opt" onclick="answerQuiz(this, false)">
+                  <div class="opt-key">A</div>
+                  <div>任务规划（Planning）</div>
+                </div>
+                <div class="qc-opt" onclick="answerQuiz(this, false)">
+                  <div class="opt-key">B</div>
+                  <div>工具调用（Tool Use）</div>
+                </div>
+                <div class="qc-opt" onclick="answerQuiz(this, true)">
+                  <div class="opt-key">C</div>
+                  <div>图像生成（Image Generation）</div>
+                </div>
+                <div class="qc-opt" onclick="answerQuiz(this, false)">
+                  <div class="opt-key">D</div>
+                  <div>长期记忆（Memory）</div>
+                </div>
+              </div>
+              <div class="qc-feedback" id="qcFeedback">
+                <strong>答对啦 🎉</strong> 正是 C。图像生成是大模型的能力，不是 Agent 的核心要素。Agent 三要素是规划、调用、记忆——这也是第 07:25 到 13:40 这一段的主线。
+              </div>
+            </div>
+            <div class="qc-foot">
+              <div class="hint" id="qcHint">答对后自动继续播放，答错会回退 20 秒 + AI 补充讲解</div>
+              <div>
+                <button class="btn" onclick="closeQuiz()">跳过本题</button>
+                <button class="btn primary" id="qcContinue" onclick="closeQuiz()" style="display:none;">继续播放 ›</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-controls">
+          <button class="video-ctrl-btn">❚❚</button>
+          <span class="time-text">07:42</span>
+          <div class="video-timeline">
+            <div class="progress-fill"></div>
+            <div class="marker" style="left: 20%;"></div>
+            <div class="marker" style="left: 45%;"></div>
+            <div class="marker" style="left: 72%;"></div>
+          </div>
+          <span class="time-text">30:09</span>
+          <button class="video-ctrl-btn">1.0x</button>
+          <button class="video-ctrl-btn">⛶</button>
+        </div>
+      </div>
+
+      <!-- Chapter strip (below video) -->
+      <div class="chapter-strip" id="chapterStrip">
+        <div class="cs-head">
+          <h3>课程章节 · 4 / 6 待学</h3>
+          <div class="diag-entry" onclick="openDiag()">
+            ✦ 先测后学 · 可豁免已掌握章节
+          </div>
+        </div>
+        <div class="chapter-list" id="chapterList">
+          <div class="chapter-row mastered">
+            <div class="ch-status mastered-skip">⇥</div>
+            <div class="ch-info">
+              <div class="ch-title">AI 技术发展概况 <span class="ch-tag skip">已豁免</span></div>
+              <div class="ch-meta">AI 诊断 95 分 · 已掌握，可跳过</div>
+            </div>
+            <div class="ch-time">05:48</div>
+          </div>
+          <div class="chapter-row">
+            <div class="ch-status done">✓</div>
+            <div class="ch-info">
+              <div class="ch-title">大模型的能力边界</div>
+              <div class="ch-meta">已完成 · 弹题 3/3 全对</div>
+            </div>
+            <div class="ch-time">06:12</div>
+          </div>
+          <div class="chapter-row active">
+            <div class="ch-status now">▶</div>
+            <div class="ch-info">
+              <div class="ch-title">AI Agent 技术突破 <span class="ch-tag hot">重点</span></div>
+              <div class="ch-meta">当前章节 · 07:42 / 13:55</div>
+            </div>
+            <div class="ch-time">13:55</div>
+          </div>
+          <div class="chapter-row">
+            <div class="ch-status">3</div>
+            <div class="ch-info">
+              <div class="ch-title">数字员工的应用场景</div>
+              <div class="ch-meta">待学 · 含 4 个弹题</div>
+            </div>
+            <div class="ch-time">05:38</div>
+            <button class="ch-action">快速测 · 可豁免</button>
+          </div>
+          <div class="chapter-row">
+            <div class="ch-status">4</div>
+            <div class="ch-info">
+              <div class="ch-title">未来趋势与公司机会</div>
+              <div class="ch-meta">待学 · 含 3 个弹题</div>
+            </div>
+            <div class="ch-time">05:38</div>
+            <button class="ch-action">快速测 · 可豁免</button>
+          </div>
+          <div class="chapter-row">
+            <div class="ch-status">5</div>
+            <div class="ch-info">
+              <div class="ch-title">公司未来看法与共鸣</div>
+              <div class="ch-meta">待学 · 含 2 个弹题</div>
+            </div>
+            <div class="ch-time">06:39</div>
+            <button class="ch-action">快速测 · 可豁免</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 4: review timeline (replaces chapter strip) -->
+      <div class="review-section" id="reviewSection" style="display:none;">
+        <div class="complete-hero" style="padding:20px 0 18px;">
+          <div class="celebrate-icon">🎉</div>
+          <h2>恭喜完成学习</h2>
+          <p>但真正的学习，才刚刚开始 —— AI 已为你排好复习计划</p>
+          <div class="complete-stats">
+            <div class="cs-stat">
+              <div class="cs-num">28'</div>
+              <div class="cs-lbl">实际学习时长</div>
+            </div>
+            <div class="cs-stat">
+              <div class="cs-num">6/6</div>
+              <div class="cs-lbl">知识点掌握</div>
+            </div>
+            <div class="cs-stat">
+              <div class="cs-num">12/14</div>
+              <div class="cs-lbl">弹题答对</div>
+            </div>
+            <div class="cs-stat">
+              <div class="cs-num">92</div>
+              <div class="cs-lbl">综合得分</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:24px;">🔁 艾宾浩斯间隔复习计划</h3>
+        <div class="sub">AI 每次生成不同切入角度的 3 分钟微复习，确保长期记忆</div>
+        <div class="review-timeline">
+          <div class="rev-step done">
+            <div class="dot">✓</div>
+            <div class="label">今天</div>
+            <div class="desc">学完</div>
+          </div>
+          <div class="rev-step active">
+            <div class="dot">1</div>
+            <div class="label">明天 09:00</div>
+            <div class="desc">概念回顾<br>3 分钟</div>
+          </div>
+          <div class="rev-step">
+            <div class="dot">2</div>
+            <div class="label">D+3</div>
+            <div class="desc">场景题<br>3 分钟</div>
+          </div>
+          <div class="rev-step">
+            <div class="dot">3</div>
+            <div class="label">D+7</div>
+            <div class="desc">反例识别<br>5 分钟</div>
+          </div>
+          <div class="rev-step">
+            <div class="dot">4</div>
+            <div class="label">D+21</div>
+            <div class="desc">迁移应用<br>场景演练</div>
+          </div>
+        </div>
+
+        <div class="action-grid">
+          <div class="action-tile">
+            <div class="at-icon" style="background:#dbeafe;">📱</div>
+            <div class="at-title">微复习提醒</div>
+            <div class="at-desc">默认企微推送，也可关闭</div>
+            <button class="at-btn primary">已开启</button>
+          </div>
+          <div class="action-tile">
+            <div class="at-icon" style="background:#fae8ff;">🎭</div>
+            <div class="at-title">AI 角色扮演验证</div>
+            <div class="at-desc">用 5 分钟和 AI 模拟真实场景，测你会不会用</div>
+            <button class="at-btn">立即体验</button>
+          </div>
+          <div class="action-tile">
+            <div class="at-icon" style="background:#d1fae5;">📚</div>
+            <div class="at-title">AI 推荐下一门</div>
+            <div class="at-desc">《AI Agent 实战工作坊》</div>
+            <button class="at-btn">查看详情</button>
+          </div>
+          <div class="action-tile">
+            <div class="at-icon" style="background:#fef3c7;">👥</div>
+            <div class="at-title">同岗位学员讨论区</div>
+            <div class="at-desc">48 人在讨论 · 3 个高赞回答</div>
+            <button class="at-btn">进入讨论</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== RIGHT: Side panel ========== -->
+    <div class="side-panel">
+      <div class="side-tabs" id="sideTabs">
+        <div class="side-tab active" data-pane="summary">概要</div>
+        <div class="side-tab" data-pane="points">知识点</div>
+        <div class="side-tab new-tab" data-pane="flash">随堂闪卡<span class="tab-dot"></span></div>
+        <div class="side-tab" data-pane="transcript">逐字稿</div>
+        <div class="side-tab" data-pane="qa">答疑</div>
+      </div>
+      <div class="side-body">
+        <!-- Summary -->
+        <div class="side-pane active" data-pane="summary">
+          <div class="sp-block">
+            <h4>📌 总结</h4>
+            <p>本节主要从技术突破、业务应用、未来趋势三条主线阐述。AI Agent 已从"能聊"进化到"能干活"，成为 HR、客服、销售场景数字化的核心能力。技术三要素：<strong style="color:var(--text);">任务规划、工具调用、长期记忆</strong>，是 Agent 区别于大模型的根本。</p>
+          </div>
+          <div class="sp-block">
+            <h4>🎯 知识点</h4>
+            <div class="kp-list">
+              <div class="kp-line">
+                <div class="kp-time">00:00</div>
+                <div class="kp-content">
+                  <div class="kp-title">AI 技术发展概况</div>
+                  <div class="kp-desc">介绍 AI 在近几年的技术发展脉络，从 cloud 时代到以大模型为核心的突破期</div>
+                </div>
+              </div>
+              <div class="kp-line">
+                <div class="kp-time">06:12</div>
+                <div class="kp-content">
+                  <div class="kp-title">大模型的能力边界</div>
+                  <div class="kp-desc">阐述大模型能做什么和不能做什么，为 AI Agent 登场做铺垫</div>
+                </div>
+              </div>
+              <div class="kp-line">
+                <div class="kp-time">07:25</div>
+                <div class="kp-content">
+                  <div class="kp-title">AI Agent 技术突破（当前）</div>
+                  <div class="kp-desc">Agent 三大核心要素：规划 / 调用 / 记忆，辅以一体化 HR 业务平台实例</div>
+                </div>
+              </div>
+              <div class="kp-line">
+                <div class="kp-time">13:55</div>
+                <div class="kp-content">
+                  <div class="kp-title">数字员工的应用场景</div>
+                  <div class="kp-desc">招聘、客户关怀、员工服务等场景落地的方法论</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flash progress pane (dashboard view when flashcard is active) -->
+        <div class="side-pane" data-pane="flash">
+          <div class="sp-block">
+            <h4>✦ 本章闪卡学习进度</h4>
+            <p style="margin-bottom: 14px;">章节学完后，AI 生成了 5 张提取式闪卡，完成后进入艾宾浩斯复习队列。</p>
+            <div style="display:flex; gap:10px; margin-bottom:18px;">
+              <div style="flex:1; padding:14px; background:var(--bg-soft); border-radius:10px; text-align:center;">
+                <div style="font-size:22px; font-weight:700; color:var(--primary);">3 / 5</div>
+                <div style="font-size:11px; color:var(--text-soft); margin-top:2px;">当前进度</div>
+              </div>
+              <div style="flex:1; padding:14px; background:var(--bg-soft); border-radius:10px; text-align:center;">
+                <div style="font-size:22px; font-weight:700; color:var(--success);">2</div>
+                <div style="font-size:11px; color:var(--text-soft); margin-top:2px;">已掌握</div>
+              </div>
+              <div style="flex:1; padding:14px; background:var(--bg-soft); border-radius:10px; text-align:center;">
+                <div style="font-size:22px; font-weight:700; color:var(--warn);">0</div>
+                <div style="font-size:11px; color:var(--text-soft); margin-top:2px;">待巩固</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sp-block">
+            <h4>📋 本章知识锚点</h4>
+            <div class="kp-list">
+              <div class="kp-line" style="background:#f0fdf4;">
+                <div class="kp-time" style="background:#22c55e; color:white;">✓</div>
+                <div class="kp-content">
+                  <div class="kp-title">Agent vs 大模型根本区别</div>
+                  <div class="kp-desc">能干活 vs 能想 · 闪卡掌握</div>
+                </div>
+              </div>
+              <div class="kp-line" style="background:#f0fdf4;">
+                <div class="kp-time" style="background:#22c55e; color:white;">✓</div>
+                <div class="kp-content">
+                  <div class="kp-title">Function Calling 机制</div>
+                  <div class="kp-desc">闪卡掌握</div>
+                </div>
+              </div>
+              <div class="kp-line" style="background:var(--ai-soft); border:1px solid rgba(91,95,240,.3);">
+                <div class="kp-time">▶</div>
+                <div class="kp-content">
+                  <div class="kp-title">Agent 三要素</div>
+                  <div class="kp-desc">当前闪卡 · 视频区弹出</div>
+                </div>
+              </div>
+              <div class="kp-line">
+                <div class="kp-time">4</div>
+                <div class="kp-content">
+                  <div class="kp-title">长期记忆设计</div>
+                  <div class="kp-desc">待测</div>
+                </div>
+              </div>
+              <div class="kp-line">
+                <div class="kp-time">5</div>
+                <div class="kp-content">
+                  <div class="kp-title">Agent 落地三要点</div>
+                  <div class="kp-desc">待测</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sp-block">
+            <h4>🔁 后续复习安排</h4>
+            <p style="font-size:12px;">本组闪卡全部通过后，会自动进入 <strong style="color:var(--primary);">艾宾浩斯复习队列</strong>：</p>
+            <div style="padding:10px 12px; background:var(--bg-soft); border-radius:8px; margin-top:8px; font-size:12px; line-height:2; color:var(--text-soft);">
+              · 明早 9:00 推送 → 概念回顾卡<br>
+              · 3 天后推送 → 场景应用卡<br>
+              · 7 天后推送 → 反例识别卡<br>
+              · 21 天后推送 → 迁移任务
+            </div>
+          </div>
+        </div>
+
+        <!-- Other panes (placeholders, to match real product feel) -->
+        <div class="side-pane" data-pane="points">
+          <div class="sp-block">
+            <h4>🎯 本节知识点（3）</h4>
+            <div class="kp-list">
+              <div class="kp-line">
+                <div class="kp-time">07:25</div>
+                <div class="kp-content">
+                  <div class="kp-title">Agent 三要素</div>
+                  <div class="kp-desc">规划、调用、记忆三位一体构成 Agent 架构</div>
+                </div>
+              </div>
+              <div class="kp-line">
+                <div class="kp-time">09:40</div>
+                <div class="kp-content">
+                  <div class="kp-title">工具调用机制</div>
+                  <div class="kp-desc">Function Calling 与 MCP 协议的区别</div>
+                </div>
+              </div>
+              <div class="kp-line">
+                <div class="kp-time">11:50</div>
+                <div class="kp-content">
+                  <div class="kp-title">长期记忆设计</div>
+                  <div class="kp-desc">短期记忆与长期记忆的分层存储方式</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="side-pane" data-pane="transcript">
+          <div class="sp-block">
+            <h4>📝 逐字稿</h4>
+            <p style="color:var(--text); font-size:13px;">
+              ... 我们来看一下今天最重要的一个话题，就是 AI Agent。在过去的一年里，整个 AI 业界最大的变化不是模型变得更大，而是模型开始会"干活"了...
+            </p>
+          </div>
+        </div>
+        <div class="side-pane" data-pane="qa">
+          <div class="sp-block">
+            <h4>💬 问 AI · 基于本课程</h4>
+            <p style="color:var(--text-soft); font-size:13px; margin-bottom:10px;">点击快捷问题或直接输入：</p>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="btn" style="text-align:left;">用大白话解释 Agent 三要素</button>
+              <button class="btn" style="text-align:left;">在我们 HR 平台的具体应用</button>
+              <button class="btn" style="text-align:left;">和之前学的大模型有啥区别</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 4: Interactive lab companion -->
+        <div class="side-pane" data-pane="lab">
+          <div class="sp-block">
+            <h4>🧪 关于这个实验</h4>
+            <p>Agent 的三要素是课程的核心结论。比起"听老师讲"，自己跑一遍、再关掉一个模块亲眼看它失败，理解会深得多。</p>
+          </div>
+
+          <div class="sp-block">
+            <h4>🎯 实验目标</h4>
+            <div style="padding:12px; background:var(--ai-soft); border-radius:10px; font-size:12px; line-height:1.8;">
+              验证三个假设：<br>
+              ① <strong style="color:var(--primary);">关掉规划</strong> → Agent 能否执行多步任务？<br>
+              ② <strong style="color:var(--primary);">关掉工具</strong> → Agent 能否真的"干活"？<br>
+              ③ <strong style="color:var(--primary);">关掉记忆</strong> → Agent 第二步还知道第一步干了啥吗？
+            </div>
+          </div>
+
+          <div class="sp-block">
+            <h4>💡 实验建议步骤</h4>
+            <div class="kp-list">
+              <div class="kp-line" style="background:#f0fdf4;">
+                <div class="kp-time" style="background:#22c55e; color:white;">1</div>
+                <div class="kp-content">
+                  <div class="kp-title">先三个全开跑一次</div>
+                  <div class="kp-desc">建立基准 · 看完整流程</div>
+                </div>
+              </div>
+              <div class="kp-line">
+                <div class="kp-time">2</div>
+                <div class="kp-content">
+                  <div class="kp-title">关掉"工具调用"再跑</div>
+                  <div class="kp-desc">观察 Agent 变成"只会说不会做"</div>
+                </div>
+              </div>
+              <div class="kp-line">
+                <div class="kp-time">3</div>
+                <div class="kp-content">
+                  <div class="kp-title">关掉"长期记忆"再跑</div>
+                  <div class="kp-desc">观察跨步骤上下文的丢失</div>
+                </div>
+              </div>
+              <div class="kp-line">
+                <div class="kp-time">4</div>
+                <div class="kp-content">
+                  <div class="kp-title">关掉"任务规划"再跑</div>
+                  <div class="kp-desc">观察复杂任务无法被分解</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sp-block">
+            <h4>📊 你的实验记录</h4>
+            <div style="padding:12px; background:var(--bg-soft); border-radius:10px; font-size:12px;">
+              <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--border);">
+                <span>运行次数</span>
+                <strong id="runCountRecord">0</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--border);">
+                <span>已验证假设</span>
+                <strong id="hypothesisRecord">0 / 3</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; padding:4px 0;">
+                <span>实验完成度</span>
+                <strong style="color:var(--primary);" id="expProgress">0%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="sp-block">
+            <h4>🏁 实验结论（完成后解锁）</h4>
+            <div id="conclusionLocked" style="padding:14px; background:var(--bg-soft); border-radius:10px; font-size:12px; color:var(--text-mute); text-align:center;">
+              🔒 完成 3 组对比实验后解锁
+            </div>
+            <div id="conclusionUnlocked" style="display:none; padding:14px; background:var(--ai-soft); border-radius:10px; font-size:12px; line-height:1.8;">
+              <strong style="color:var(--primary);">🎉 你亲手验证了 Agent 三要素的必要性：</strong><br>
+              · 缺规划 → 无法应对复杂任务<br>
+              · 缺工具 → 停留在"能想不能干"<br>
+              · 缺记忆 → 跨步骤协作失败<br><br>
+              这正是视频 07:25–13:40 的核心结论。
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 5 post-learning extras -->
+        <div class="side-pane" data-pane="complete">
+          <div class="task-card">
+            <div class="tc-tag">本周实战任务</div>
+            <div class="tc-title">🎯 把课程用到工作里</div>
+            <div class="tc-desc">结合你的岗位（HRBP），运用 Agent 三要素思路，梳理团队里最耗时的 3 个流程，提出一个可 AI 化的改造方案。</div>
+            <div class="tc-meta">
+              <span>⏰ 周五截止</span>
+              <span>👤 导师：陈磊</span>
+              <span>🤖 AI 点评</span>
+            </div>
+            <button class="btn primary" style="width:100%;">开始任务</button>
+          </div>
+
+          <div class="share-card">
+            <div class="sh-date">2026.04.16 · 用时 28 分钟</div>
+            <div class="sh-course">我学完了《AI 新技术趋势洞察》</div>
+            <div class="sh-point">💡 AI Agent ≠ 聊天工具，它是"能干活"的数字员工</div>
+            <div class="sh-point">💡 技术三要素：规划、调用、记忆</div>
+            <div class="sh-point">💡 HR 岗位 AI 化的 3 个切入点</div>
+            <div class="sh-quote">"AI 不会取代人，但用 AI 的人会取代不用的人。"</div>
+          </div>
+          <button class="btn primary" style="width:100%;">一键分享到企微</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Diagnostic modal -->
+<div class="modal-mask" id="diagMask">
+  <div class="modal-box" id="diagBox">
+    <!-- Q state -->
+    <div id="diagQState">
+      <div class="modal-head">
+        <div class="tag">✦ 学前智能诊断</div>
+        <h2>2 分钟测你该重点学什么</h2>
+        <p>答对越多跳过越多，只把时间花在你真正需要的章节上</p>
+      </div>
+      <div class="modal-body">
+        <div class="diag-progress">
+          <span class="step-label">第 3 题 / 共 5 题</span>
+          <div class="bar"><div class="fill"></div></div>
+          <span class="step-label">预计剩余 70 秒</span>
+        </div>
+        <div class="diag-q">
+          AI Agent 和传统大模型（如 ChatGPT）最核心的差异是什么？
+        </div>
+        <div class="diag-options">
+          <div class="diag-opt" onclick="selectOpt(this)"><div class="key">A</div>Agent 使用的模型参数更多</div>
+          <div class="diag-opt selected" onclick="selectOpt(this)"><div class="key">B</div>Agent 能自主规划步骤并调用外部工具完成任务</div>
+          <div class="diag-opt" onclick="selectOpt(this)"><div class="key">C</div>Agent 在中文语境下表现更好</div>
+          <div class="diag-opt" onclick="selectOpt(this)"><div class="key">D</div>Agent 是大模型的一种简化版本</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div class="mf-tip">💡 答错不扣分，只为给你匹配最适合的学习路径</div>
+        <div class="mf-btns">
+          <button class="btn">跳过诊断</button>
+          <button class="btn primary" onclick="showDiagResult()">下一题 ›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result state -->
+    <div id="diagResultState" style="display:none;">
+      <div class="diag-result-head">
+        <div class="score">76<span class="score-unit">/100</span></div>
+        <h3>你的学习地图已生成</h3>
+        <p>原课程 30 分钟 · 为你<strong style="color:var(--primary);">节省 11 分钟</strong></p>
+      </div>
+      <div class="diag-plan">
+        <h4>📍 个性化学习路径</h4>
+        <div class="plan-row skip">
+          <div class="plan-badge">可豁免</div>
+          <div class="plan-name">AI 技术发展概况</div>
+          <div class="plan-time">- 5:48</div>
+        </div>
+        <div class="plan-row skip">
+          <div class="plan-badge">可豁免</div>
+          <div class="plan-name">大模型的能力边界</div>
+          <div class="plan-time">- 6:12</div>
+        </div>
+        <div class="plan-row hot">
+          <div class="plan-badge">重点</div>
+          <div class="plan-name">AI Agent 技术突破 · 3 个盲点</div>
+          <div class="plan-time">13:55</div>
+        </div>
+        <div class="plan-row normal">
+          <div class="plan-badge">常规</div>
+          <div class="plan-name">数字员工的应用场景</div>
+          <div class="plan-time">5:38</div>
+        </div>
+        <div class="plan-row normal">
+          <div class="plan-badge">常规</div>
+          <div class="plan-name">未来趋势与公司机会</div>
+          <div class="plan-time">5:38</div>
+        </div>
+        <div class="plan-row normal">
+          <div class="plan-badge">常规</div>
+          <div class="plan-name">公司未来看法与共鸣</div>
+          <div class="plan-time">6:39</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div class="mf-tip">预计实际学习时长 <strong style="color:var(--primary);">19 分钟</strong></div>
+        <div class="mf-btns">
+          <button class="btn" onclick="closeDiag()">跳过，看全部</button>
+          <button class="btn primary" onclick="closeDiag()">按路径开始学习 ›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Scene switcher
+  function setScene(n) {
+    document.querySelectorAll('.scene-tab').forEach((t,i) => t.classList.toggle('active', i === n-1));
+
+    const chapterStrip = document.getElementById('chapterStrip');
+    const reviewSection = document.getElementById('reviewSection');
+    const quizOverlay = document.getElementById('quizOverlay');
+    const flashOverlay = document.getElementById('flashOverlay');
+    const labWrap = document.getElementById('labWrap');
+    const videoWrap = document.getElementById('videoWrap');
+    const progressFill = document.getElementById('progressFill');
+    const progressNum = document.getElementById('progressNum');
+
+    chapterStrip.style.display = 'block';
+    reviewSection.style.display = 'none';
+    quizOverlay.classList.remove('show');
+    flashOverlay.classList.remove('show');
+    labWrap.classList.remove('show');
+    videoWrap.style.display = 'block';
+    resetFlash();
+    resetLab();
+
+    // Reset side tabs
+    document.querySelectorAll('.side-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.side-pane').forEach(p => p.classList.remove('active'));
+
+    if (n === 1) {
+      progressFill.style.width = '0%'; progressNum.textContent = '未开始';
+      document.querySelector('.side-tab[data-pane="summary"]').classList.add('active');
+      document.querySelector('.side-pane[data-pane="summary"]').classList.add('active');
+      setTimeout(() => openDiag(), 300);
+    } else if (n === 2) {
+      progressFill.style.width = '32%'; progressNum.textContent = '32%';
+      document.querySelector('.side-tab[data-pane="summary"]').classList.add('active');
+      document.querySelector('.side-pane[data-pane="summary"]').classList.add('active');
+      setTimeout(() => openQuiz(), 300);
+    } else if (n === 3) {
+      progressFill.style.width = '58%'; progressNum.textContent = '58%';
+      document.querySelector('.side-tab[data-pane="flash"]').classList.add('active');
+      document.querySelector('.side-pane[data-pane="flash"]').classList.add('active');
+      setTimeout(() => openFlash(), 300);
+    } else if (n === 4) {
+      progressFill.style.width = '75%'; progressNum.textContent = '75%';
+      videoWrap.style.display = 'none';
+      labWrap.classList.add('show');
+      chapterStrip.style.display = 'none';
+      document.querySelector('.side-tab[data-pane="points"]').classList.add('active');
+      document.querySelector('.side-pane[data-pane="lab"]').classList.add('active');
+    } else if (n === 5) {
+      progressFill.style.width = '100%'; progressNum.textContent = '已完成';
+      chapterStrip.style.display = 'none';
+      reviewSection.style.display = 'block';
+      document.querySelector('.side-tab[data-pane="summary"]').classList.add('active');
+      document.querySelector('.side-pane[data-pane="complete"]').classList.add('active');
+    }
+  }
+
+  // Side tabs
+  document.querySelectorAll('.side-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.side-tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      const pane = t.dataset.pane;
+      document.querySelectorAll('.side-pane').forEach(p => p.classList.remove('active'));
+      const target = document.querySelector(`.side-pane[data-pane="${pane}"]`);
+      if (target) target.classList.add('active');
+    });
+  });
+
+  // Diagnostic modal
+  function openDiag() {
+    document.getElementById('diagMask').classList.add('show');
+    document.getElementById('diagQState').style.display = 'block';
+    document.getElementById('diagResultState').style.display = 'none';
+  }
+  function closeDiag() {
+    document.getElementById('diagMask').classList.remove('show');
+  }
+  function showDiagResult() {
+    document.getElementById('diagQState').style.display = 'none';
+    document.getElementById('diagResultState').style.display = 'block';
+  }
+  function selectOpt(el) {
+    el.parentNode.querySelectorAll('.diag-opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  // Quiz overlay
+  function openQuiz() {
+    const ov = document.getElementById('quizOverlay');
+    ov.classList.add('show');
+    document.getElementById('qcFeedback').classList.remove('show');
+    document.getElementById('qcContinue').style.display = 'none';
+    document.querySelectorAll('#quizOpts .qc-opt').forEach(o => o.classList.remove('correct','wrong'));
+  }
+  function closeQuiz() {
+    document.getElementById('quizOverlay').classList.remove('show');
+  }
+  // Flashcard overlay
+  function openFlash() {
+    document.getElementById('flashOverlay').classList.add('show');
+    resetFlash();
+  }
+  function closeFlash() {
+    document.getElementById('flashOverlay').classList.remove('show');
+  }
+  function resetFlash() {
+    document.getElementById('fcAnswer').classList.remove('show');
+    document.getElementById('fcHint').style.display = '';
+    document.getElementById('fcActions1').style.display = '';
+    document.getElementById('fcActions2').style.display = 'none';
+    ['blank1','blank2','blank3'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = ''; el.classList.remove('filled'); }
+    });
+  }
+  function revealFlash() {
+    document.getElementById('fcHint').style.display = 'none';
+    document.getElementById('fcAnswer').classList.add('show');
+    const answers = ['任务规划', '工具调用', '长期记忆'];
+    ['blank1','blank2','blank3'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = answers[i]; el.classList.add('filled'); }
+    });
+    document.getElementById('fcActions1').style.display = 'none';
+    document.getElementById('fcActions2').style.display = '';
+  }
+  function showRating() {
+    // If user clicks "我会了" before revealing, show the rating directly
+    revealFlash();
+  }
+  function rateFlash(level) {
+    const tips = {
+      hard: '好的 · 明早 9 点会给你推这张',
+      ok:   '标记已巩固 · 3 天后再测',
+      easy: '进入长期复习队列 · 下次在 D+7'
+    };
+    // brief toast
+    const overlay = document.getElementById('flashOverlay');
+    const t = document.createElement('div');
+    t.textContent = tips[level] || '已记录';
+    t.style.cssText = 'position:absolute; left:50%; bottom:56px; transform:translateX(-50%); background:rgba(0,0,0,.8); color:white; padding:8px 16px; border-radius:20px; font-size:12px; z-index:10;';
+    overlay.appendChild(t);
+    setTimeout(() => {
+      t.remove();
+      closeFlash();
+    }, 1400);
+  }
+
+  // ===== Interactive Lab =====
+  const labState = {
+    task: 'resume',
+    modules: { plan: true, tool: true, mem: true },
+    running: false,
+    runCount: 0,
+    hypothesisVerified: new Set()
+  };
+
+  const taskConfigs = {
+    resume: { name: '筛选10份简历并约面试', steps: ['读取候选人数据', '按岗位JD打分', '生成筛选结果', '发送面试邀约'] },
+    report: { name: 'Q2 竞品分析报告', steps: ['抓取3家竞品公开信息', '提取功能矩阵', '生成SWOT分析', '输出Word报告'] },
+    complaint: { name: '处理客户投诉并闭环跟进', steps: ['理解客户诉求', '查询工单历史', '起草解决方案', '24h跟进回访'] }
+  };
+
+  // Task switching
+  document.querySelectorAll('.lab-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      if (labState.running) return;
+      document.querySelectorAll('.lab-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      labState.task = pill.dataset.task;
+      resetLab(true);
+    });
+  });
+
+  function toggleMod(el) {
+    if (labState.running) return;
+    const mod = el.dataset.mod;
+    labState.modules[mod] = !labState.modules[mod];
+    if (labState.modules[mod]) {
+      el.classList.remove('off');
+      el.classList.add('on');
+      el.querySelector('.lab-toggle span').textContent = '已启用';
+    } else {
+      el.classList.remove('on');
+      el.classList.add('off');
+      el.querySelector('.lab-toggle span').textContent = '已关闭';
+    }
+    updateLabStatus();
+  }
+
+  function updateLabStatus() {
+    const n = Object.values(labState.modules).filter(Boolean).length;
+    document.getElementById('labStatus').innerHTML = `就绪 · <strong>${n} / 3 模块启用</strong>`;
+  }
+
+  function resetLab(keepCount) {
+    // reset modules to on
+    ['plan','tool','mem'].forEach(m => {
+      labState.modules[m] = true;
+      const el = document.querySelector(`.lab-module[data-mod="${m}"]`);
+      if (el) {
+        el.classList.remove('off','running');
+        el.classList.add('on');
+        el.querySelector('.lab-toggle span').textContent = '已启用';
+      }
+    });
+    document.getElementById('arrow1')?.classList.remove('flowing');
+    document.getElementById('arrow2')?.classList.remove('flowing');
+    document.getElementById('labTrace').innerHTML = `
+      <div class="trace-line">
+        <span class="trace-time">00:00</span>
+        <span class="trace-tag" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);">READY</span>
+        <span class="trace-msg">等待启动...点击"启动 Agent"查看执行全过程</span>
+      </div>`;
+    document.getElementById('labResult').classList.remove('show','fail');
+    document.getElementById('labRunBtn').classList.remove('running');
+    document.getElementById('labRunBtn').disabled = false;
+    document.getElementById('labRunLabel').textContent = '启动 Agent';
+    labState.running = false;
+    if (!keepCount) {
+      // only full reset clears counters
+      if (arguments.length === 0 || arguments[0] === false) {
+        labState.runCount = 0;
+        labState.hypothesisVerified = new Set();
+        updateRecord();
+      }
+    }
+    updateLabStatus();
+  }
+
+  function updateRecord() {
+    const rc = document.getElementById('runCountRecord');
+    const hr = document.getElementById('hypothesisRecord');
+    const ep = document.getElementById('expProgress');
+    if (rc) rc.textContent = labState.runCount;
+    if (hr) hr.textContent = `${labState.hypothesisVerified.size} / 3`;
+    if (ep) ep.textContent = Math.round(labState.hypothesisVerified.size / 3 * 100) + '%';
+    if (labState.hypothesisVerified.size >= 3) {
+      document.getElementById('conclusionLocked').style.display = 'none';
+      document.getElementById('conclusionUnlocked').style.display = 'block';
+    }
+  }
+
+  function addTrace(time, tag, tagClass, msg) {
+    const trace = document.getElementById('labTrace');
+    const line = document.createElement('div');
+    line.className = 'trace-line';
+    line.innerHTML = `<span class="trace-time">${time}</span><span class="trace-tag ${tagClass}">${tag}</span><span class="trace-msg">${msg}</span>`;
+    trace.appendChild(line);
+    trace.scrollTop = trace.scrollHeight;
+  }
+
+  async function runAgent() {
+    if (labState.running) return;
+    labState.running = true;
+    labState.runCount++;
+
+    const btn = document.getElementById('labRunBtn');
+    btn.classList.add('running');
+    btn.disabled = true;
+    document.getElementById('labRunLabel').textContent = '运行中...';
+    document.getElementById('labTrace').innerHTML = '';
+    document.getElementById('labResult').classList.remove('show','fail');
+
+    const cfg = taskConfigs[labState.task];
+    const mods = labState.modules;
+    const allOn = mods.plan && mods.tool && mods.mem;
+
+    addTrace('00:00', 'INIT', '', `▸ 任务输入："${cfg.name}"`);
+    await sleep(600);
+
+    // === Planning Phase ===
+    const planEl = document.querySelector('.lab-module[data-mod="plan"]');
+    if (mods.plan) {
+      planEl.classList.add('running');
+      addTrace('00:01', 'PLAN', 'plan', `规划模块启动，正在分解任务...`);
+      document.getElementById('arrow1').classList.add('flowing');
+      await sleep(900);
+      cfg.steps.forEach((s, i) => addTrace(`00:0${i+2}`, 'PLAN', 'plan', `步骤 ${i+1}：<em>${s}</em>`));
+      await sleep(400);
+      planEl.classList.remove('running');
+    } else {
+      addTrace('00:01', 'ERROR', 'err', `✗ 未启用规划模块，Agent 无法分解任务`);
+      await sleep(800);
+      addTrace('00:02', 'FAIL', 'err', `Agent 尝试一次性完成全部工作，但在复杂任务前陷入混乱...`);
+      await sleep(500);
+      showFail('缺少"任务规划"，Agent 无法把复杂任务拆解成可执行步骤。它会像一个没有 Todo List 的新员工——看到任务只会发呆，或者漏掉关键环节。', 'no-plan');
+      finishRun();
+      return;
+    }
+
+    // === Tool Use Phase ===
+    const toolEl = document.querySelector('.lab-module[data-mod="tool"]');
+    if (mods.tool) {
+      toolEl.classList.add('running');
+      document.getElementById('arrow2').classList.add('flowing');
+      addTrace('00:06', 'TOOL', 'tool', `调用工具：<em>HR 数据库查询 API</em>`);
+      await sleep(600);
+      addTrace('00:07', 'TOOL', 'tool', `调用工具：<em>JD 匹配打分器</em>`);
+      await sleep(500);
+      addTrace('00:08', 'TOOL', 'tool', `调用工具：<em>企微消息发送</em>`);
+      await sleep(400);
+      toolEl.classList.remove('running');
+    } else {
+      addTrace('00:06', 'WARN', 'err', `✗ 工具调用已禁用，Agent 只能"想"不能"做"`);
+      await sleep(600);
+      addTrace('00:07', 'WARN', 'err', `Agent 输出文字建议，但无法真正读取简历、无法发邀约...`);
+      await sleep(500);
+      showFail('缺少"工具调用"，Agent 退化成一个聊天机器人——它知道该做什么，但没办法真的做。企业场景里这等于 0 价值。', 'no-tool');
+      finishRun();
+      return;
+    }
+
+    // === Memory Phase ===
+    const memEl = document.querySelector('.lab-module[data-mod="mem"]');
+    if (mods.mem) {
+      memEl.classList.add('running');
+      addTrace('00:09', 'MEM', 'mem', `写入记忆：<em>筛选标准、候选人评分、时间偏好</em>`);
+      await sleep(500);
+      addTrace('00:10', 'MEM', 'mem', `从记忆读取：上一轮面试官反馈的偏好权重`);
+      await sleep(400);
+      memEl.classList.remove('running');
+    } else {
+      addTrace('00:09', 'WARN', 'err', `✗ 记忆模块已禁用，Agent 每一步都像"初次见面"`);
+      await sleep(500);
+      addTrace('00:10', 'WARN', 'err', `第 3 步无法读取第 1 步的筛选标准，重复工作 + 信息丢失`);
+      await sleep(500);
+      showFail('缺少"长期记忆"，Agent 的每一步都是独立的——跨步骤的上下文、历史偏好、用户的累积反馈全部丢失。看似能跑，但永远学不会你。', 'no-mem');
+      finishRun();
+      return;
+    }
+
+    // === Success ===
+    addTrace('00:11', 'OK', 'ok', `✓ 已筛出 3 名候选人（匹配度 > 85%）`);
+    await sleep(400);
+    addTrace('00:12', 'OK', 'ok', `✓ 已发送面试邀约至候选人企微`);
+    await sleep(300);
+    addTrace('00:13', 'DONE', 'ok', `▸ 任务完成，耗时 13 秒，节省人工约 45 分钟`);
+
+    document.getElementById('labResult').classList.add('show');
+    document.getElementById('labResultHead').innerHTML = '✓ 任务完成 · 三要素协同正常';
+    document.getElementById('labResultBody').innerHTML = `
+      <strong>观察到三个模块的配合方式：</strong>规划把"筛简历+约面试"拆成可执行步骤 → 工具调用真正完成每一步 → 记忆在步骤间传递上下文。<br><br>
+      <em style="color:#86efac;">💡 建议：试试关掉某个模块再跑一次，对比会更深刻。</em>`;
+
+    finishRun();
+  }
+
+  function showFail(msg, hypothesisKey) {
+    document.getElementById('labResult').classList.add('show','fail');
+    document.getElementById('labResultHead').innerHTML = '✗ 任务失败 · 你验证了一个关键假设';
+    document.getElementById('labResultBody').innerHTML = `<strong>结论：</strong>${msg}`;
+    if (hypothesisKey) labState.hypothesisVerified.add(hypothesisKey);
+  }
+
+  function finishRun() {
+    document.querySelectorAll('.lab-module').forEach(m => m.classList.remove('running'));
+    document.getElementById('arrow1')?.classList.remove('flowing');
+    document.getElementById('arrow2')?.classList.remove('flowing');
+    const btn = document.getElementById('labRunBtn');
+    btn.classList.remove('running');
+    btn.disabled = false;
+    document.getElementById('labRunLabel').textContent = '再运行一次';
+    labState.running = false;
+    updateRecord();
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function answerQuiz(el, isCorrect) {
+    document.querySelectorAll('#quizOpts .qc-opt').forEach(o => o.style.pointerEvents = 'none');
+    document.querySelectorAll('#quizOpts .qc-opt').forEach(o => {
+      // mark correct answer
+      if (o.textContent.includes('图像生成')) o.classList.add('correct');
+    });
+    if (!isCorrect) {
+      el.classList.add('wrong');
+      document.getElementById('qcFeedback').innerHTML = '<strong>再想想 ~</strong> 正确答案是 C（图像生成）。图像生成是大模型的能力，而不是 Agent 的核心要素。<br>视频将回退 20 秒，并由 AI 补充说明 Agent 三要素的边界。';
+      document.getElementById('qcHint').textContent = '答错，视频将回退 20 秒并附加 AI 讲解';
+    } else {
+      document.getElementById('qcFeedback').innerHTML = '<strong>答对啦 🎉</strong> 正是 C。图像生成是大模型的能力，不是 Agent 的核心要素。Agent 三要素是规划、调用、记忆——这也是第 07:25 到 13:40 这一段的主线。';
+    }
+    document.getElementById('qcFeedback').classList.add('show');
+    document.getElementById('qcContinue').style.display = '';
+  }
+</script>
+</body>
+</html>

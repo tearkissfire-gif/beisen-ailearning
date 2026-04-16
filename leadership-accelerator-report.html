@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>领导力加速营 2026 Q2 · AI 结项复盘报告</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html, body {
+    font-family: -apple-system, "PingFang SC", "HarmonyOS Sans", "Microsoft YaHei", "Segoe UI", Inter, sans-serif;
+    background: #F5F7FA;
+    color: #1F2937;
+    font-size: 13px;
+  }
+
+  /* ===== Top ribbon ===== */
+  .top-ribbon {
+    background: #fff;
+    border-bottom: 1px solid #EEF0F3;
+    padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .ribbon-left {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 13px;
+  }
+  .ribbon-back {
+    color: #64748B; cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .ribbon-back:hover { color: #2D8CF0; }
+  .ribbon-title {
+    font-weight: 600; color: #1F2937;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ai-tag {
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    color: #fff;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 11px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .ribbon-actions { display: flex; align-items: center; gap: 8px; }
+  .r-btn {
+    padding: 5px 14px;
+    border: 1px solid #D9D9D9;
+    border-radius: 4px;
+    font-size: 12.5px; color: #595959;
+    background: #fff;
+    cursor: pointer;
+  }
+  .r-btn:hover { color: #2D8CF0; border-color: #2D8CF0; }
+  .r-btn.primary { background: #2D8CF0; color: #fff; border-color: #2D8CF0; }
+  .r-btn.primary:hover { background: #1F7ADE; }
+
+  /* ===== Container ===== */
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 24px 80px;
+  }
+
+  /* ===== Hero ===== */
+  .hero {
+    background: linear-gradient(135deg, #1E293B 0%, #312E81 60%, #4C1D95 100%);
+    border-radius: 16px;
+    padding: 36px 40px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -40%; right: -10%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.4), transparent 60%);
+    filter: blur(40px);
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: -30%; left: 30%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent 60%);
+    filter: blur(40px);
+  }
+  .hero-inner { position: relative; z-index: 1; }
+  .hero-kicker {
+    font-size: 12px; opacity: 0.7;
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .hero-title {
+    font-size: 30px; font-weight: 600; letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+  .hero-sub { font-size: 14px; opacity: 0.75; }
+  .hero-stats {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 20px; margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .hero-stat .num {
+    font-size: 32px; font-weight: 600; letter-spacing: -0.02em;
+    display: flex; align-items: baseline; gap: 4px;
+  }
+  .hero-stat .unit { font-size: 15px; opacity: 0.7; }
+  .hero-stat .lbl {
+    font-size: 12px; opacity: 0.7; margin-top: 4px;
+  }
+  .hero-stat .delta {
+    font-size: 11px; margin-top: 2px;
+    color: #6EE7B7;
+  }
+  .hero-stat .delta.neg { color: #FCA5A5; }
+
+  /* ===== AI narrative ===== */
+  .ai-narrative {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-top: 20px;
+    border: 1px solid #E5E7EB;
+    position: relative;
+  }
+  .ai-narrative::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #6366F1, #8B5CF6, #3B82F6);
+    border-radius: 14px 14px 0 0;
+  }
+  .ai-speaker {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .ai-avatar {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 15px;
+  }
+  .ai-speaker .name { font-size: 13px; font-weight: 600; color: #1F2937; }
+  .ai-speaker .meta { font-size: 11.5px; color: #8C8C8C; }
+  .ai-body {
+    font-size: 15px; line-height: 1.85; color: #1F2937;
+    font-weight: 400;
+  }
+  .ai-body .highlight {
+    background: linear-gradient(180deg, transparent 65%, #FEF3C7 65%);
+    font-weight: 500;
+  }
+  .ai-body .up { color: #059669; font-weight: 600; }
+  .ai-body .down { color: #DC2626; font-weight: 600; }
+
+  /* ===== Section ===== */
+  .section {
+    margin-top: 32px;
+  }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 18px; font-weight: 600; color: #1F2937;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .idx {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    color: #fff; font-size: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .section-sub { font-size: 12.5px; color: #8C8C8C; }
+
+  /* ===== 4-level KPI ===== */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .kpi {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #E5E7EB;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi .lvl {
+    font-size: 11px; color: #8C8C8C;
+    font-weight: 500;
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 4px;
+  }
+  .kpi .lvl-dot {
+    width: 16px; height: 16px; border-radius: 4px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600;
+    background: #EEF2FF; color: #4338CA;
+  }
+  .kpi .kpi-name { font-size: 13px; font-weight: 600; color: #1F2937; margin-bottom: 14px; }
+  .kpi .kpi-val {
+    font-size: 30px; font-weight: 600; color: #1F2937;
+    display: flex; align-items: baseline; gap: 6px;
+    letter-spacing: -0.02em;
+  }
+  .kpi .kpi-val .unit { font-size: 14px; color: #8C8C8C; font-weight: 400; }
+  .kpi .kpi-target {
+    font-size: 12px; color: #8C8C8C; margin-top: 4px;
+  }
+  .kpi .kpi-hit {
+    margin-top: 12px;
+    padding: 4px 10px;
+    background: #ECFDF5;
+    color: #059669;
+    border-radius: 999px;
+    font-size: 11.5px;
+    display: inline-flex; align-items: center; gap: 4px;
+    font-weight: 500;
+  }
+  .kpi .kpi-hit.warn { background: #FEF3C7; color: #B45309; }
+  .kpi .bar-track {
+    height: 6px; background: #F1F5F9; border-radius: 3px;
+    margin-top: 12px; overflow: hidden;
+  }
+  .kpi .bar-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, #10B981, #34D399);
+  }
+
+  /* ===== 2-col layout ===== */
+  .two-col {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 22px 24px;
+    border: 1px solid #E5E7EB;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 600; color: #1F2937;
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .card-title .tip {
+    font-size: 11.5px; color: #8C8C8C; font-weight: 400; margin-left: auto;
+  }
+
+  /* ===== Radar comparison ===== */
+  .radar-wrap {
+    display: flex; align-items: center; gap: 18px;
+    margin-top: 4px;
+  }
+  .radar-svg { width: 260px; height: 230px; }
+  .radar-legend {
+    flex: 1; font-size: 12.5px;
+  }
+  .radar-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px dashed #F1F5F9;
+  }
+  .radar-row:last-child { border-bottom: none; }
+  .radar-row .dim { color: #475569; }
+  .radar-row .vals { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+  .radar-row .before { color: #CBD5E1; }
+  .radar-row .arrow { color: #8C8C8C; font-size: 10px; }
+  .radar-row .after { color: #1F2937; font-weight: 500; }
+  .radar-row .delta { font-size: 11px; color: #059669; font-weight: 500; }
+
+  /* ===== Course ranking ===== */
+  .rank-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px dashed #F1F5F9;
+  }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+    background: #F1F5F9; color: #64748B;
+  }
+  .rank-num.gold { background: #FEF3C7; color: #B45309; }
+  .rank-num.silver { background: #F1F5F9; color: #475569; }
+  .rank-num.bronze { background: #FED7AA; color: #C2410C; }
+  .rank-name { flex: 1; font-size: 13px; color: #1F2937; }
+  .rank-name .tag {
+    font-size: 10.5px; padding: 1px 6px; border-radius: 3px;
+    background: #EEF2FF; color: #4338CA; margin-left: 6px;
+  }
+  .rank-name .tag.offline { background: #FEF3C7; color: #B45309; }
+  .rank-name .tag.ai { background: #F3E8FF; color: #7C3AED; }
+  .rank-score {
+    font-size: 13px; font-weight: 600; color: #1F2937;
+    font-variant-numeric: tabular-nums;
+  }
+  .rank-nps { font-size: 11px; color: #8C8C8C; }
+  .rank-row.low .rank-num { background: #FEE2E2; color: #B91C1C; }
+  .rank-row.low .rank-score { color: #DC2626; }
+
+  /* ===== AI practice heatmap ===== */
+  .practice-grid {
+    display: grid; grid-template-columns: auto repeat(14, 1fr); gap: 2px;
+    font-size: 10.5px; color: #8C8C8C;
+    align-items: center;
+  }
+  .practice-grid .scn-label { padding: 4px 8px 4px 0; font-size: 11.5px; color: #334155; font-weight: 500; }
+  .practice-cell {
+    aspect-ratio: 1;
+    border-radius: 3px;
+    background: #F1F5F9;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: #64748B;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .practice-cell:hover { transform: scale(1.15); z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .practice-cell.l1 { background: #DBEAFE; color: #1E40AF; }
+  .practice-cell.l2 { background: #93C5FD; color: #1E3A8A; }
+  .practice-cell.l3 { background: #3B82F6; color: #fff; }
+  .practice-cell.l4 { background: #1D4ED8; color: #fff; }
+  .practice-legend {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: #8C8C8C;
+    margin-top: 14px; justify-content: flex-end;
+  }
+  .practice-legend .sw {
+    width: 14px; height: 14px; border-radius: 3px;
+  }
+
+  /* ===== Spotlight ===== */
+  .spotlights {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  }
+  .spot {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #E5E7EB;
+    position: relative;
+  }
+  .spot-label {
+    font-size: 10.5px; font-weight: 500;
+    padding: 3px 8px; border-radius: 999px;
+    display: inline-block; margin-bottom: 12px;
+  }
+  .spot-label.champion { background: #FEF3C7; color: #B45309; }
+  .spot-label.growth { background: #DBEAFE; color: #1E40AF; }
+  .spot-label.impact { background: #ECFDF5; color: #059669; }
+  .spot-person {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .spot-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 14px; font-weight: 500;
+  }
+  .spot-name { font-size: 14px; font-weight: 600; color: #1F2937; }
+  .spot-dept { font-size: 11.5px; color: #8C8C8C; }
+  .spot-hl {
+    font-size: 22px; font-weight: 600; color: #1F2937;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .spot-desc { font-size: 12px; color: #64748B; line-height: 1.6; }
+
+  /* ===== Insights ===== */
+  .insight-item {
+    display: flex; gap: 12px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    background: #FAFBFC;
+    margin-bottom: 10px;
+    border-left: 3px solid #6366F1;
+  }
+  .insight-item:nth-child(2) { border-left-color: #F59E0B; }
+  .insight-item:nth-child(3) { border-left-color: #10B981; }
+  .insight-item:nth-child(4) { border-left-color: #EF4444; }
+  .insight-item:nth-child(5) { border-left-color: #3B82F6; }
+  .insight-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #fff; border: 1px solid #E5E7EB;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: #64748B;
+    flex-shrink: 0;
+  }
+  .insight-body { flex: 1; }
+  .insight-hl {
+    font-size: 14px; font-weight: 500; color: #1F2937;
+    margin-bottom: 6px; line-height: 1.5;
+  }
+  .insight-hl .em { color: #6366F1; font-weight: 600; }
+  .insight-desc { font-size: 12.5px; color: #64748B; line-height: 1.7; }
+  .insight-action {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 8px;
+    padding: 3px 10px;
+    background: #fff;
+    border: 1px solid #E5E7EB;
+    border-radius: 999px;
+    font-size: 11.5px; color: #4338CA;
+    cursor: pointer;
+  }
+  .insight-action:hover { background: #EEF2FF; border-color: #C7D2FE; }
+
+  /* ===== ROI ===== */
+  .roi-grid {
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px;
+  }
+  .roi-breakdown-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; font-size: 12.5px;
+    border-bottom: 1px dashed #F1F5F9;
+  }
+  .roi-breakdown-row:last-child { border-bottom: none; font-weight: 600; border-top: 1px solid #E2E8F0; padding-top: 10px; margin-top: 4px; }
+  .roi-breakdown-row .dim { color: #64748B; }
+  .roi-breakdown-row .val { color: #1F2937; font-variant-numeric: tabular-nums; }
+  .roi-breakdown-row .save { color: #059669; font-size: 11.5px; margin-left: 6px; }
+
+  .roi-kpi {
+    background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+    border-radius: 10px; padding: 20px;
+    text-align: center;
+  }
+  .roi-kpi .tag {
+    font-size: 11px; color: #059669; font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .roi-kpi .val {
+    font-size: 36px; font-weight: 600; color: #065F46;
+    letter-spacing: -0.02em;
+  }
+  .roi-kpi .detail {
+    font-size: 12px; color: #059669; margin-top: 4px;
+  }
+
+  /* ===== Share modal ===== */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 999;
+    animation: fadeIn .2s ease-out;
+  }
+  .modal-backdrop.open { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 640px; max-width: 92vw;
+    max-height: 86vh;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+    animation: slideUp .3s ease-out;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal-head {
+    padding: 22px 26px 16px;
+    border-bottom: 1px solid #F1F5F9;
+    position: relative;
+  }
+  .modal-title {
+    font-size: 17px; font-weight: 600; color: #1F2937;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .modal-close {
+    position: absolute; top: 18px; right: 20px;
+    width: 26px; height: 26px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    color: #8C8C8C; cursor: pointer; font-size: 16px;
+  }
+  .modal-close:hover { background: #F1F5F9; color: #1F2937; }
+  .modal-sub {
+    font-size: 12.5px; color: #6366F1;
+    margin-top: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .modal-body {
+    padding: 18px 26px;
+    overflow-y: auto; flex: 1;
+  }
+  .modal-body::-webkit-scrollbar { width: 6px; }
+  .modal-body::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+
+  .m-section { margin-bottom: 18px; }
+  .m-section-title {
+    font-size: 12px; font-weight: 600; color: #64748B;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .m-section-title .count { color: #4338CA; font-weight: 500; }
+
+  .recipient-group {
+    margin-bottom: 10px;
+  }
+  .recipient-group-head {
+    font-size: 12px; color: #475569; font-weight: 500;
+    padding: 6px 0 6px 2px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .recipient-group-head .tag {
+    font-size: 10.5px; padding: 1px 7px; border-radius: 999px;
+    background: #EEF2FF; color: #4338CA; font-weight: 500;
+  }
+  .recipient-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .1s;
+  }
+  .recipient-row:hover { background: #F8FAFC; }
+  .recipient-row input { margin: 0; accent-color: #6366F1; }
+  .recipient-av {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 12px; font-weight: 500;
+    flex-shrink: 0;
+  }
+  .recipient-info { flex: 1; min-width: 0; }
+  .recipient-name {
+    font-size: 13px; color: #1F2937; font-weight: 500;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .recipient-role { font-size: 11.5px; color: #8C8C8C; }
+  .recipient-reason {
+    font-size: 11px; color: #6366F1;
+    background: #EEF2FF;
+    padding: 1px 7px; border-radius: 999px;
+  }
+
+  .channels { display: flex; gap: 8px; }
+  .channel {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid #E5E7EB;
+    background: #fff;
+    font-size: 12px; color: #64748B;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .channel.on {
+    border-color: #6366F1; color: #4338CA;
+    background: #EEF2FF;
+  }
+  .channel:hover:not(.on) { border-color: #CBD5E1; }
+
+  .attach-list { display: flex; flex-direction: column; gap: 4px; }
+  .attach-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12.5px; color: #334155;
+    cursor: pointer;
+  }
+  .attach-item:hover { background: #F8FAFC; }
+  .attach-item input { accent-color: #6366F1; }
+
+  .preview-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px;
+    background: #FAFBFC;
+    border: 1px solid #F1F5F9;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12.5px; color: #334155;
+  }
+  .preview-toggle:hover { background: #F1F5F9; }
+  .preview-content {
+    max-height: 0; overflow: hidden;
+    transition: max-height .3s ease-out;
+  }
+  .preview-content.open { max-height: 400px; }
+  .preview-email {
+    margin-top: 8px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid #F1F5F9;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #334155; line-height: 1.75;
+  }
+  .preview-email .meta {
+    font-size: 11.5px; color: #8C8C8C;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #F1F5F9;
+  }
+  .preview-email b { color: #1F2937; }
+
+  .modal-foot {
+    padding: 14px 26px;
+    border-top: 1px solid #F1F5F9;
+    display: flex; align-items: center; justify-content: space-between;
+    background: #FAFBFC;
+  }
+  .m-hint {
+    font-size: 12px; color: #8C8C8C;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .m-actions { display: flex; gap: 8px; }
+  .m-btn {
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .m-btn.cancel {
+    background: #fff; color: #64748B; border-color: #E5E7EB;
+  }
+  .m-btn.cancel:hover { background: #F8FAFC; }
+  .m-btn.confirm {
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(99, 102, 241, 0.3);
+  }
+  .m-btn.confirm:hover { transform: translateY(-1px); }
+  .m-btn.confirm:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ===== Success state ===== */
+  .success-state {
+    text-align: center;
+    padding: 40px 30px 30px;
+  }
+  .success-icon {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, #10B981, #34D399);
+    margin: 0 auto 18px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 36px;
+    box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+    animation: popIn .5s cubic-bezier(.2, 1.5, .5, 1);
+  }
+  @keyframes popIn {
+    0% { transform: scale(0); opacity: 0; }
+    60% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+  .success-title {
+    font-size: 18px; font-weight: 600; color: #1F2937;
+    margin-bottom: 8px;
+  }
+  .success-desc {
+    font-size: 13px; color: #64748B; line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .success-log {
+    background: #F8FAFC; border-radius: 10px;
+    padding: 14px 18px; text-align: left;
+    font-size: 12px; color: #475569; line-height: 1.9;
+    margin-bottom: 16px;
+  }
+  .success-log .ok { color: #059669; }
+
+  /* ===== Sticky share pill (secondary entry) ===== */
+  .share-pill {
+    position: fixed; bottom: 28px; right: 28px;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    color: #fff;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+    display: flex; align-items: center; gap: 8px;
+    z-index: 50;
+    transition: all .2s;
+  }
+  .share-pill:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(99, 102, 241, 0.5); }
+
+  /* ===== Next batch ===== */
+  .next-card {
+    background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
+    border-radius: 14px;
+    padding: 24px 28px;
+    border: 1px solid #E0E7FF;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .next-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 24px;
+    flex-shrink: 0;
+  }
+  .next-text { flex: 1; }
+  .next-head {
+    font-size: 15px; font-weight: 600; color: #1F2937; margin-bottom: 4px;
+  }
+  .next-body { font-size: 13px; color: #475569; line-height: 1.7; }
+  .next-btn {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    color: #fff;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+  }
+  .next-btn:hover { transform: translateY(-1px); }
+
+</style>
+</head>
+<body>
+
+<!-- Top ribbon -->
+<div class="top-ribbon">
+  <div class="ribbon-left">
+    <div class="ribbon-back" onclick="location.href='ai-learning-v2.html'">← 返回 AI Learning</div>
+    <div style="color:#E5E7EB;">/</div>
+    <div class="ribbon-title">
+      <span>📊</span>
+      <span>领导力加速营 2026 Q2 · 结项复盘报告</span>
+      <span class="ai-tag">✨ AI 生成 · 用时 4.7 秒</span>
+    </div>
+  </div>
+  <div class="ribbon-actions">
+    <button class="r-btn">📥 导出 PDF</button>
+    <button class="r-btn" onclick="openShareModal()">📧 一键转发给领导</button>
+    <button class="r-btn primary">✦ 应用到下一期</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-kicker">
+        <span>领导力加速营 · 2026 Q2</span>
+        <span>·</span>
+        <span>2026-05-06 ~ 2026-06-28（8 周）</span>
+        <span>·</span>
+        <span>14 位高潜学员</span>
+      </div>
+      <div class="hero-title">这一期，AI 认为是一次成功的项目。</div>
+      <div class="hero-sub">四层评估全部达标，2 个指标显著超预期；成本结余 ¥5.8K；已有 3 位学员在结项后 8 周内完成晋升。</div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="num">92.9<span class="unit">%</span></div>
+          <div class="lbl">毕业率</div>
+          <div class="delta">13 / 14 毕业</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">4.7<span class="unit">/5</span></div>
+          <div class="lbl">学员满意度</div>
+          <div class="delta">+0.2 优于目标 4.5</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">+19<span class="unit">分</span></div>
+          <div class="lbl">战略思维跃升</div>
+          <div class="delta">超目标 +4 分</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">3<span class="unit">/13</span></div>
+          <div class="lbl">已晋升学员</div>
+          <div class="delta">2 个月内率先兑现</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">¥74.2<span class="unit">K</span></div>
+          <div class="lbl">实际成本</div>
+          <div class="delta">结余 ¥5.8K（7.25%）</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI narrative -->
+  <div class="ai-narrative">
+    <div class="ai-speaker">
+      <div class="ai-avatar">✨</div>
+      <div>
+        <div class="name">AI Learning Agent · 一句话复盘</div>
+        <div class="meta">已读取 14 位学员的 360 评估 · 52 次 AI 陪练记录 · 20 次课程反馈 · 8 周考勤数据</div>
+      </div>
+    </div>
+    <div class="ai-body">
+      这一期最值得记录的是<span class="highlight">战略思维维度 +19 分</span>的跃升——比同期行业标杆（<span class="up">+8 分</span>）多了一倍多，主要功劳在 <b>M1 高管工作坊（Linda 导师）</b>和 <b>AI 陪练「跟财务 BP 争取预算扩容」</b>两个环节。
+      稍有遗憾的是，<span class="highlight">跨部门流程 RACI（选修）</span>的评分掉到了 <span class="down">4.1/5</span>，学员反馈"理论太多"，建议下一期改为 15 分钟视频精简版。
+      值得警惕的是：毕业学员中已有 <b>3 位晋升</b>，按此速度预计 12 个月内晋升率会到 50%+，<b>接下来的 60 天要紧盯业务 KPI 变化</b>，这是验证"学习 → 业务影响"链路的关键窗口。
+    </div>
+  </div>
+
+  <!-- Section 1: 四层评估 -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title"><span class="idx">1</span>四层评估 · Kirkpatrick 模型</div>
+      <div class="section-sub">全部达标 · 2 项显著超预期</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="lvl"><span class="lvl-dot">L1</span> Reaction · 学员反应</div>
+        <div class="kpi-name">结营满意度</div>
+        <div class="kpi-val">4.7<span class="unit">/ 5</span></div>
+        <div class="kpi-target">目标 ≥ 4.5 · NPS 78</div>
+        <div class="bar-track"><div class="bar-fill" style="width: 94%"></div></div>
+        <div class="kpi-hit">✓ 超预期 +0.2</div>
+      </div>
+      <div class="kpi">
+        <div class="lvl"><span class="lvl-dot">L2</span> Learning · 知识掌握</div>
+        <div class="kpi-name">AI 陪练通关率</div>
+        <div class="kpi-val">89.3<span class="unit">%</span></div>
+        <div class="kpi-target">目标 ≥ 85% · 52 次练习</div>
+        <div class="bar-track"><div class="bar-fill" style="width: 89%"></div></div>
+        <div class="kpi-hit">✓ 超预期 +4.3%</div>
+      </div>
+      <div class="kpi">
+        <div class="lvl"><span class="lvl-dot">L3</span> Behavior · 行为改变</div>
+        <div class="kpi-name">战略 + 协作双维提升</div>
+        <div class="kpi-val">+18<span class="unit">分 均值</span></div>
+        <div class="kpi-target">目标 +15 分（360 复盘）</div>
+        <div class="bar-track"><div class="bar-fill" style="width: 100%"></div></div>
+        <div class="kpi-hit">✓ 超预期 +3 分</div>
+      </div>
+      <div class="kpi">
+        <div class="lvl"><span class="lvl-dot">L4</span> Results · 业务影响</div>
+        <div class="kpi-name">半年晋升率（预测）</div>
+        <div class="kpi-val">~50<span class="unit">%</span></div>
+        <div class="kpi-target">目标 ≥ 40% · 当前已 3/13</div>
+        <div class="bar-track"><div class="bar-fill" style="width: 75%"></div></div>
+        <div class="kpi-hit warn">◎ 观察期 · 剩 6 个月</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: 行为改变雷达 -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title"><span class="idx">2</span>行为改变 · 前后对比</div>
+      <div class="section-sub">14 人平均值 · 360 评估（开营前 vs 结营后）</div>
+    </div>
+
+    <div class="card">
+      <div class="radar-wrap">
+        <svg class="radar-svg" viewBox="0 0 260 230">
+          <!-- Grid -->
+          <polygon points="130,25 220,85 200,190 60,190 40,85" fill="none" stroke="#E5E7EB" stroke-width="1"/>
+          <polygon points="130,65 185,95 175,165 85,165 75,95" fill="none" stroke="#E5E7EB" stroke-width="1"/>
+          <polygon points="130,105 150,110 150,140 110,140 110,110" fill="none" stroke="#E5E7EB" stroke-width="1"/>
+          <!-- Axes -->
+          <line x1="130" y1="125" x2="130" y2="25" stroke="#E5E7EB"/>
+          <line x1="130" y1="125" x2="220" y2="85" stroke="#E5E7EB"/>
+          <line x1="130" y1="125" x2="200" y2="190" stroke="#E5E7EB"/>
+          <line x1="130" y1="125" x2="60" y2="190" stroke="#E5E7EB"/>
+          <line x1="130" y1="125" x2="40" y2="85" stroke="#E5E7EB"/>
+          <!-- Before polygon (42, 48, 62, 85, 88 / scaled) -->
+          <polygon points="130,72 175,104 172,176 71,186 67,104" fill="rgba(148, 163, 184, 0.25)" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <!-- After polygon (61, 65, 72, 87, 92 / scaled) -->
+          <polygon points="130,45 198,96 195,184 66,187 49,94" fill="rgba(99, 102, 241, 0.25)" stroke="#6366F1" stroke-width="2"/>
+          <!-- Labels -->
+          <text x="130" y="18" text-anchor="middle" font-size="11" fill="#64748B">战略思维</text>
+          <text x="228" y="82" text-anchor="start" font-size="11" fill="#64748B">协作</text>
+          <text x="205" y="200" text-anchor="middle" font-size="11" fill="#64748B">影响力</text>
+          <text x="55" y="200" text-anchor="middle" font-size="11" fill="#64748B">执行</text>
+          <text x="32" y="82" text-anchor="end" font-size="11" fill="#64748B">专业度</text>
+        </svg>
+        <div class="radar-legend">
+          <div style="display:flex;align-items:center;gap:18px;font-size:11.5px;margin-bottom:10px;">
+            <span style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;background:rgba(148,163,184,0.5);border:1px dashed #94A3B8;"></span>开营前</span>
+            <span style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;background:rgba(99,102,241,0.3);border:1px solid #6366F1;"></span>结营后</span>
+          </div>
+          <div class="radar-row">
+            <span class="dim">战略思维 ⭐</span>
+            <div class="vals"><span class="before">42</span><span class="arrow">→</span><span class="after">61</span><span class="delta">+19</span></div>
+          </div>
+          <div class="radar-row">
+            <span class="dim">跨部门协作 ⭐</span>
+            <div class="vals"><span class="before">48</span><span class="arrow">→</span><span class="after">65</span><span class="delta">+17</span></div>
+          </div>
+          <div class="radar-row">
+            <span class="dim">团队影响力</span>
+            <div class="vals"><span class="before">62</span><span class="arrow">→</span><span class="after">72</span><span class="delta">+10</span></div>
+          </div>
+          <div class="radar-row">
+            <span class="dim">业务专业度</span>
+            <div class="vals"><span class="before">88</span><span class="arrow">→</span><span class="after">92</span><span class="delta">+4</span></div>
+          </div>
+          <div class="radar-row">
+            <span class="dim">执行力</span>
+            <div class="vals"><span class="before">85</span><span class="arrow">→</span><span class="after">87</span><span class="delta">+2</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: 课程 + AI 陪练 -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title"><span class="idx">3</span>课程与陪练 · 效果排序</div>
+      <div class="section-sub">哪些内容值得固化 · 哪些需要迭代</div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">
+          <span>🏆</span>
+          <span>课程 Top 5</span>
+          <span class="tip">按 4 维综合：满意度 × 出勤 × 复盘提及 × 陪练联动</span>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num gold">1</div>
+          <div class="rank-name">高管思维工作坊 <span class="tag offline">线下</span></div>
+          <div>
+            <div class="rank-score">4.9</div>
+            <div class="rank-nps">NPS 92 · Linda 导师</div>
+          </div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num silver">2</div>
+          <div class="rank-name">AI 陪练·董事会汇报 <span class="tag ai">AI</span></div>
+          <div>
+            <div class="rank-score">4.8</div>
+            <div class="rank-nps">平均练习 5.1 次/人</div>
+          </div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num bronze">3</div>
+          <div class="rank-name">经营沙盘·千岛湖 <span class="tag offline">2天</span></div>
+          <div>
+            <div class="rank-score">4.8</div>
+            <div class="rank-nps">结营演讲提及 37 次</div>
+          </div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num">4</div>
+          <div class="rank-name">战略地图·陈凯 CFO <span class="tag">线上</span></div>
+          <div>
+            <div class="rank-score">4.7</div>
+            <div class="rank-nps">完课率 100%</div>
+          </div>
+        </div>
+        <div class="rank-row low">
+          <div class="rank-num">9</div>
+          <div class="rank-name">跨部门流程·RACI <span class="tag">选修</span></div>
+          <div>
+            <div class="rank-score">4.1</div>
+            <div class="rank-nps">"理论太多" × 6 条反馈</div>
+          </div>
+        </div>
+        <div class="mt-3 text-xs" style="color:#DC2626;">↓ 建议下一期：RACI 砍到 15 分钟视频版 · 或换成 AI 陪练场景</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🎯</span>
+          <span>AI 陪练热度（3 场景 × 14 人）</span>
+          <span class="tip">每人每场景的练习次数</span>
+        </div>
+        <div class="practice-grid" id="practiceGrid">
+          <!-- Populated by JS -->
+        </div>
+        <div class="practice-legend">
+          <span>练习次数</span>
+          <span class="sw" style="background:#F1F5F9;"></span><span>0</span>
+          <span class="sw l1" style="background:#DBEAFE;"></span><span>1-2</span>
+          <span class="sw l2" style="background:#93C5FD;"></span><span>3-4</span>
+          <span class="sw l3" style="background:#3B82F6;"></span><span>5-6</span>
+          <span class="sw l4" style="background:#1D4ED8;"></span><span>7+</span>
+        </div>
+        <div class="mt-3 text-xs" style="color:#4338CA;">💡 「财务 BP 争取预算」被练习最多（均 6.3 次）· 下一期建议额外加 2 场同类</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: 标杆学员 -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title"><span class="idx">4</span>三位标杆学员</div>
+      <div class="section-sub">表现最好 · 进步最快 · 最早兑现业务价值</div>
+    </div>
+
+    <div class="spotlights">
+      <div class="spot">
+        <div class="spot-label champion">🏆 综合第一</div>
+        <div class="spot-person">
+          <div class="spot-avatar" style="background:#D946EF;">郑</div>
+          <div>
+            <div class="spot-name">郑美玲</div>
+            <div class="spot-dept">战略部 · 战略分析师</div>
+          </div>
+        </div>
+        <div class="spot-hl">95<span style="font-size:13px;color:#8C8C8C;font-weight:400;"> / 100 分</span></div>
+        <div class="spot-desc">结营演讲获评委一致好评 · AI 陪练全部一次通关 · 已被提名为下一期内部讲师候选。</div>
+      </div>
+
+      <div class="spot">
+        <div class="spot-label growth">🚀 进步最快</div>
+        <div class="spot-person">
+          <div class="spot-avatar" style="background:#EF4444;">孙</div>
+          <div>
+            <div class="spot-name">孙敏慧</div>
+            <div class="spot-dept">人力资源部 · HRBP 主管</div>
+          </div>
+        </div>
+        <div class="spot-hl">+36<span style="font-size:13px;color:#8C8C8C;font-weight:400;"> 分 总分跃升</span></div>
+        <div class="spot-desc">跨部门协作维度 +24 分（全队最高）· 建议固化她的实战笔记进课程包。</div>
+      </div>
+
+      <div class="spot">
+        <div class="spot-label impact">💼 最早兑现</div>
+        <div class="spot-person">
+          <div class="spot-avatar" style="background:#A855F7;">林</div>
+          <div>
+            <div class="spot-name">林晓琳</div>
+            <div class="spot-dept">客户成功 · 客户成功经理</div>
+          </div>
+        </div>
+        <div class="spot-hl">已晋升<span style="font-size:13px;color:#8C8C8C;font-weight:400;"> 高级经理</span></div>
+        <div class="spot-desc">结项后第 5 周获得晋升 · 其负责的 3 个重点客户 NPS 上升 18 分。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: AI 洞察 -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title"><span class="idx">5</span>AI 发现的 5 条洞察</div>
+      <div class="section-sub">对下一期可执行的建议</div>
+    </div>
+
+    <div>
+      <div class="insight-item">
+        <div class="insight-num">1</div>
+        <div class="insight-body">
+          <div class="insight-hl"><span class="em">高管工作坊是"黄金课"</span>——学员反复提及频率是第二名的 2.3 倍</div>
+          <div class="insight-desc">Linda 导师的"CEO 视角"讲解被 13/14 位学员在结营演讲中引用。内容的具体细节（尤其是"投资人会议场景"部分）建议固化进课程库作为标准课件。</div>
+          <span class="insight-action">✦ 去创建标准课件</span>
+        </div>
+      </div>
+
+      <div class="insight-item">
+        <div class="insight-num">2</div>
+        <div class="insight-body">
+          <div class="insight-hl"><span class="em" style="color:#F59E0B;">RACI 选修课评分掉到 4.1</span>——学员反馈"理论多 / 离业务远"</div>
+          <div class="insight-desc">5 人评分 ≤ 4、2 人未看完。对比他们实际的协作场景，建议改为 15 分钟视频 + 1 场 AI 陪练（模拟跨部门流程争议），形式从"听"变为"练"。</div>
+          <span class="insight-action">✦ 生成替换方案</span>
+        </div>
+      </div>
+
+      <div class="insight-item">
+        <div class="insight-num">3</div>
+        <div class="insight-body">
+          <div class="insight-hl"><span class="em" style="color:#10B981;">陪练可以"上瘾"</span>——「财务 BP 争取预算」平均练了 6.3 次</div>
+          <div class="insight-desc">学员会反复尝试以拿到更高评分，说明场景设计的贴近性到位。下一期建议直接增加 2 个同类高频场景（跟 IT 争资源、跟销售谈联动），并对得分 90+ 的学员发「铜牌陪练者」勋章。</div>
+          <span class="insight-action">✦ 追加 2 场 AI 陪练</span>
+        </div>
+      </div>
+
+      <div class="insight-item">
+        <div class="insight-num">4</div>
+        <div class="insight-body">
+          <div class="insight-hl"><span class="em" style="color:#EF4444;">1 位学员中途退出</span>——黄浩宇（销售部）因出差冲突累计缺勤 5 次</div>
+          <div class="insight-desc">事后访谈：他本期进入了公司战略大客户冲刺项目。下一期建议：开营前和直属 leader 做 1 对 1 确认（排除季度冲刺型岗位），或提供"异步补课"备选方案。</div>
+          <span class="insight-action">✦ 生成开营前 checklist</span>
+        </div>
+      </div>
+
+      <div class="insight-item">
+        <div class="insight-num">5</div>
+        <div class="insight-body">
+          <div class="insight-hl"><span class="em" style="color:#3B82F6;">学习 ↔ 业务影响链路已跑通</span>——晋升学员都有 ≥ 20 分战略跃升</div>
+          <div class="insight-desc">3 位已晋升的学员（林晓琳 / 吴天佑 / 张伟峰）战略维度均 +20 分以上。证明"战略思维 → 业务价值"链路成立。建议在下一期把「战略思维 +20」作为毕业硬门槛之一，而非建议指标。</div>
+          <span class="insight-action">✦ 写入下期毕业标准</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: ROI -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title"><span class="idx">6</span>成本 · ROI</div>
+      <div class="section-sub">预算 ¥80K · 实际 ¥74.2K · 结余 ¥5.8K</div>
+    </div>
+
+    <div class="roi-grid">
+      <div class="card">
+        <div class="card-title"><span>💰</span><span>预算执行明细</span></div>
+        <div class="roi-breakdown-row"><span class="dim">外部导师（Linda · 2 天）</span><span class="val">¥34,000 <span class="save">− ¥2,000 议价</span></span></div>
+        <div class="roi-breakdown-row"><span class="dim">经营沙盘（含场地 · 千岛湖 2 天）</span><span class="val">¥19,000 <span class="save">− ¥3,000 团购</span></span></div>
+        <div class="roi-breakdown-row"><span class="dim">AI 陪练 license · 14 人 × 8 周</span><span class="val">¥9,800</span></div>
+        <div class="roi-breakdown-row"><span class="dim">材料 / 餐饮 / 结营仪式</span><span class="val">¥8,600</span></div>
+        <div class="roi-breakdown-row"><span class="dim">额外：行动计划辅导 2 场</span><span class="val">¥2,800 <span style="color:#DC2626;font-size:11.5px;">超预算</span></span></div>
+        <div class="roi-breakdown-row"><span class="dim">合计</span><span class="val">¥74,200</span></div>
+      </div>
+
+      <div>
+        <div class="roi-kpi mb-3" style="margin-bottom: 10px;">
+          <div class="tag">预测 12 个月 ROI</div>
+          <div class="val">4.8×</div>
+          <div class="detail">基于 50% 晋升率 + 人均绩效提升 12%</div>
+        </div>
+        <div class="card" style="padding: 16px 20px;">
+          <div class="text-xs" style="color:#64748B;line-height:1.7;">
+            <b style="color:#1F2937;">每位学员投入：</b> ¥5,300<br>
+            <b style="color:#1F2937;">已晋升学员薪资增幅总和：</b> +¥162K/年<br>
+            <b style="color:#1F2937;">仅 3 位已晋升学员的首年回报：</b> <span style="color:#059669;">2.18×</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Next batch card -->
+  <div class="section">
+    <div class="next-card">
+      <div class="next-icon">✨</div>
+      <div class="next-text">
+        <div class="next-head">想把这 5 条洞察直接用到下一期？</div>
+        <div class="next-body">AI 可以基于本期复盘，自动起草「领导力加速营 2026 Q3」方案：砍掉 RACI、加 2 场 AI 陪练、把郑美玲拉入讲师团、开营前加 1 对 1 checklist。约 30 秒出完整稿。</div>
+      </div>
+      <button class="next-btn" onclick="location.href='ai-agent-flow.html'">✦ 让 AI 起草下一期</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ Share modal ============ -->
+<div class="modal-backdrop" id="shareModal" onclick="if(event.target===this) closeShareModal()">
+  <div class="modal" id="shareModalInner">
+
+    <!-- Edit view -->
+    <div id="shareEditView">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span>📧</span>
+          <span>一键转发 · 领导力加速营 2026 Q2 复盘报告</span>
+        </div>
+        <div class="modal-sub">
+          <span>✨</span>
+          <span>AI 已根据利益相关者智能筛选 9 位收件人，并为不同角色生成对应版本</span>
+        </div>
+        <div class="modal-close" onclick="closeShareModal()">✕</div>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- Recipients -->
+        <div class="m-section">
+          <div class="m-section-title">
+            <span>收件人</span>
+            <span class="count" id="recipientCount">已选 9 人</span>
+          </div>
+
+          <div class="recipient-group">
+            <div class="recipient-group-head">
+              <span>决策层</span>
+              <span class="tag">完整版 · 含 5 条 AI 洞察</span>
+            </div>
+            <label class="recipient-row">
+              <input type="checkbox" class="recp" checked />
+              <div class="recipient-av" style="background:#0F172A;">张</div>
+              <div class="recipient-info">
+                <div class="recipient-name">张云帆 <span class="recipient-role">· CEO</span></div>
+              </div>
+              <span class="recipient-reason">💡 L4 业务影响关注人</span>
+            </label>
+            <label class="recipient-row">
+              <input type="checkbox" class="recp" checked />
+              <div class="recipient-av" style="background:#EF4444;">王</div>
+              <div class="recipient-info">
+                <div class="recipient-name">王雪 <span class="recipient-role">· HRVP</span></div>
+              </div>
+              <span class="recipient-reason">💡 项目出资人 & 讲师</span>
+            </label>
+          </div>
+
+          <div class="recipient-group">
+            <div class="recipient-group-head">
+              <span>业务线负责人</span>
+              <span class="tag" style="background:#FEF3C7;color:#B45309;">摘要版 + 本部门学员表现卡</span>
+            </div>
+            <label class="recipient-row">
+              <input type="checkbox" class="recp" checked />
+              <div class="recipient-av" style="background:#F59E0B;">陈</div>
+              <div class="recipient-info">
+                <div class="recipient-name">陈志远 <span class="recipient-role">· 销售 VP</span></div>
+              </div>
+              <span class="recipient-reason">👥 2 位学员</span>
+            </label>
+            <label class="recipient-row">
+              <input type="checkbox" class="recp" checked />
+              <div class="recipient-av" style="background:#3B82F6;">周</div>
+              <div class="recipient-info">
+                <div class="recipient-name">周子曦 <span class="recipient-role">· 产品 VP</span></div>
+              </div>
+              <span class="recipient-reason">👥 1 位学员</span>
+            </label>
+            <label class="recipient-row">
+              <input type="checkbox" class="recp" checked />
+              <div class="recipient-av" style="background:#10B981;">刘</div>
+              <div class="recipient-info">
+                <div class="recipient-name">刘海涛 <span class="recipient-role">· 研发 VP</span></div>
+              </div>
+              <span class="recipient-reason">👥 1 位学员</span>
+            </label>
+            <label class="recipient-row">
+              <input type="checkbox" class="recp" checked />
+              <div class="recipient-av" style="background:#06B6D4;">陈</div>
+              <div class="recipient-info">
+                <div class="recipient-name">陈凯 <span class="recipient-role">· CFO（兼讲师）</span></div>
+              </div>
+              <span class="recipient-reason">🎓 讲师 · 评分 4.7</span>
+            </label>
+            <label class="recipient-row">
+              <input type="checkbox" class="recp" checked />
+              <div class="recipient-av" style="background:#EC4899;">郑</div>
+              <div class="recipient-info">
+                <div class="recipient-name">郑文娟 <span class="recipient-role">· 战略 VP</span></div>
+              </div>
+              <span class="recipient-reason">🏆 含综合第一</span>
+            </label>
+          </div>
+
+          <div class="recipient-group">
+            <div class="recipient-group-head">
+              <span>抄送</span>
+              <span class="tag" style="background:#ECFDF5;color:#059669;">班主任简报</span>
+            </div>
+            <label class="recipient-row">
+              <input type="checkbox" class="recp" checked />
+              <div class="recipient-av" style="background:#8B5CF6;">刘</div>
+              <div class="recipient-info">
+                <div class="recipient-name">刘宇超 <span class="recipient-role">· 本期班主任</span></div>
+              </div>
+              <span class="recipient-reason">📋 存档</span>
+            </label>
+            <label class="recipient-row">
+              <input type="checkbox" class="recp" />
+              <div class="recipient-av" style="background:#94A3B8;">+12</div>
+              <div class="recipient-info">
+                <div class="recipient-name">14 位学员的直属 leader <span class="recipient-role">（共 12 位）</span></div>
+              </div>
+              <span class="recipient-reason" style="background:#F1F5F9;color:#64748B;">个人报告卡 · 按需勾选</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Channels -->
+        <div class="m-section">
+          <div class="m-section-title"><span>发送渠道</span></div>
+          <div class="channels">
+            <div class="channel on" onclick="toggleChannel(this)"><span>📧</span>邮件</div>
+            <div class="channel" onclick="toggleChannel(this)"><span>💼</span>飞书</div>
+            <div class="channel" onclick="toggleChannel(this)"><span>💬</span>钉钉</div>
+            <div class="channel" onclick="toggleChannel(this)"><span>🔗</span>共享链接</div>
+          </div>
+        </div>
+
+        <!-- Attachments -->
+        <div class="m-section">
+          <div class="m-section-title"><span>附带内容</span></div>
+          <div class="attach-list">
+            <label class="attach-item"><input type="checkbox" checked /><span>AI 执行洞察 5 条（含可执行建议）</span></label>
+            <label class="attach-item"><input type="checkbox" checked /><span>PDF 完整版（AI 自动生成，约 14 页）</span></label>
+            <label class="attach-item"><input type="checkbox" checked /><span>下一期改进建议</span></label>
+            <label class="attach-item"><input type="checkbox" /><span>成本明细（建议仅发给 CEO / HRVP / 财务）</span></label>
+            <label class="attach-item"><input type="checkbox" /><span>14 位学员完整 360 评估（敏感 · 建议仅限 HR）</span></label>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="m-section">
+          <div class="m-section-title"><span>邮件正文预览</span></div>
+          <div class="preview-toggle" onclick="togglePreview()">
+            <span>✉️ 给 CEO 的草稿（AI 已为每个收件人生成定制版本）</span>
+            <span id="previewChev">▼</span>
+          </div>
+          <div class="preview-content" id="previewContent">
+            <div class="preview-email">
+              <div class="meta">
+                <div>收件人：<b>张云帆 (CEO)</b> · 抄送：HRVP 王雪</div>
+                <div>主题：【AI 复盘】领导力加速营 2026 Q2 · 4 层评估全达标 · 预测 ROI 4.8×</div>
+              </div>
+              <div>张总您好，</div>
+              <div style="margin-top:8px;">
+                领导力加速营 2026 Q2 已于 6/28 结营。<b>四层 KPI 全部达标，其中战略思维提升 +19 分、超目标 +4 分</b>。结项后 8 周内已有 3 位学员晋升（林晓琳、吴天佑、张伟峰），12 个月预测 ROI 为 <b>4.8×</b>。
+              </div>
+              <div style="margin-top:8px;">
+                AI 同时发现 5 条可执行洞察，最关键的一条：<b>"战略思维 +20 分"的学员 100% 已晋升</b>，建议把这个门槛写入下一期毕业硬标准。详细内容请见附件 PDF。
+              </div>
+              <div style="margin-top:10px;color:#6366F1;">→ 一键查看完整报告｜一键批准下期方案</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-foot">
+        <div class="m-hint">
+          <span>🔒</span>
+          <span>敏感内容（成本 / 个人评估）默认仅发给相关角色</span>
+        </div>
+        <div class="m-actions">
+          <button class="m-btn cancel" onclick="closeShareModal()">取消</button>
+          <button class="m-btn confirm" id="confirmBtn" onclick="confirmShare()">
+            ✦ 确认转发 · 共 <span id="confirmCount">9</span> 人
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success view -->
+    <div id="shareSuccessView" style="display:none;">
+      <div class="success-state">
+        <div class="success-icon">✓</div>
+        <div class="success-title">已转发给 <span id="sentCount">9</span> 位领导</div>
+        <div class="success-desc">AI 正在为每个收件人投递定制版本 · 预计 30 秒内全部送达</div>
+
+        <div class="success-log" id="successLog"></div>
+
+        <button class="m-btn cancel" onclick="closeShareModal()" style="width:100%;padding:10px;">完成</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Sticky share pill (floating entry) -->
+<div class="share-pill" onclick="openShareModal()">
+  <span>📧</span>
+  <span>一键转发给领导</span>
+</div>
+
+<script>
+  // ============ Share modal ============
+  function openShareModal() {
+    document.getElementById('shareModal').classList.add('open');
+    document.getElementById('shareEditView').style.display = '';
+    document.getElementById('shareSuccessView').style.display = 'none';
+    document.body.style.overflow = 'hidden';
+    updateRecipientCount();
+  }
+  function closeShareModal() {
+    document.getElementById('shareModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function toggleChannel(el) { el.classList.toggle('on'); }
+  function togglePreview() {
+    const c = document.getElementById('previewContent');
+    const ch = document.getElementById('previewChev');
+    c.classList.toggle('open');
+    ch.textContent = c.classList.contains('open') ? '▲' : '▼';
+  }
+  function updateRecipientCount() {
+    const n = document.querySelectorAll('.recp:checked').length;
+    document.getElementById('recipientCount').textContent = `已选 ${n} 人`;
+    document.getElementById('confirmCount').textContent = n;
+    document.getElementById('confirmBtn').disabled = n === 0;
+  }
+  document.addEventListener('change', (e) => {
+    if (e.target.classList.contains('recp')) updateRecipientCount();
+  });
+
+  function confirmShare() {
+    const checkedBoxes = document.querySelectorAll('.recp:checked');
+    const n = checkedBoxes.length;
+
+    // Collect names
+    const names = [];
+    checkedBoxes.forEach(cb => {
+      const row = cb.closest('.recipient-row');
+      const name = row.querySelector('.recipient-name').childNodes[0].textContent.trim();
+      names.push(name);
+    });
+
+    // Switch to success view
+    document.getElementById('shareEditView').style.display = 'none';
+    document.getElementById('shareSuccessView').style.display = '';
+    document.getElementById('sentCount').textContent = n;
+
+    // Build log with staggered animation
+    const log = document.getElementById('successLog');
+    log.innerHTML = '';
+    names.slice(0, 5).forEach((name, i) => {
+      setTimeout(() => {
+        const line = document.createElement('div');
+        line.innerHTML = `<span class="ok">✓</span> 已投递给 <b>${name}</b>`;
+        line.style.opacity = 0;
+        line.style.transition = 'opacity .3s';
+        log.appendChild(line);
+        requestAnimationFrame(() => { line.style.opacity = 1; });
+      }, i * 200);
+    });
+    if (n > 5) {
+      setTimeout(() => {
+        const line = document.createElement('div');
+        line.innerHTML = `<span class="ok">✓</span> 其余 ${n - 5} 人投递中…`;
+        line.style.color = '#64748B';
+        log.appendChild(line);
+      }, 5 * 200);
+    }
+  }
+
+  // Esc to close
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeShareModal();
+  });
+
+  // Practice heatmap — 3 scenarios × 14 students
+  const scenarios = [
+    { name: '场景 1 · 财务 BP 预算', data: [6, 7, 8, 5, 6, 7, 4, 0, 7, 8, 5, 6, 9, 7] },
+    { name: '场景 2 · 说服销售总监', data: [4, 5, 6, 3, 4, 5, 3, 0, 5, 4, 4, 5, 6, 5] },
+    { name: '场景 3 · 董事会汇报', data: [5, 6, 4, 4, 5, 3, 5, 0, 6, 5, 4, 7, 8, 4] },
+  ];
+  const names = ['张','李','王','刘','陈','杨','孙','周','林','马','赵','吴','郑','黄'];
+  const grid = document.getElementById('practiceGrid');
+  let html = '';
+  // Header row (student initials)
+  html += '<div></div>';
+  names.forEach(n => { html += `<div class="practice-cell" style="background:transparent;color:#8C8C8C;font-size:10px;">${n}</div>`; });
+  // Data rows
+  scenarios.forEach(s => {
+    html += `<div class="scn-label">${s.name}</div>`;
+    s.data.forEach(v => {
+      let cls = '';
+      if (v >= 7) cls = 'l4';
+      else if (v >= 5) cls = 'l3';
+      else if (v >= 3) cls = 'l2';
+      else if (v >= 1) cls = 'l1';
+      html += `<div class="practice-cell ${cls}" title="练习 ${v} 次">${v || ''}</div>`;
+    });
+  });
+  grid.innerHTML = html;
+</script>
+
+</body>
+</html>

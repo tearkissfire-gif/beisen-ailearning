@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Agent · 创建领导力加速营</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html, body {
+    font-family: -apple-system, "PingFang SC", "HarmonyOS Sans", "Microsoft YaHei", "Segoe UI", Inter, sans-serif;
+    background: #F5F7FB;
+    color: #0F172A;
+  }
+
+  /* ===== Top bar ===== */
+  .topbar {
+    height: 52px;
+    background: #fff;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex; align-items: center;
+    padding: 0 20px;
+    gap: 14px;
+  }
+  .back-link {
+    display: flex; align-items: center; gap: 6px;
+    color: #64748B; font-size: 13px; cursor: pointer;
+    padding: 6px 10px; border-radius: 6px;
+  }
+  .back-link:hover { background: #F1F5F9; color: #0F172A; }
+
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #10B981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  /* ===== Split layout ===== */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: calc(100vh - 52px);
+  }
+  .pane-chat {
+    border-right: 1px solid #E2E8F0;
+    background: #FAFBFC;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .pane-work {
+    background: #fff;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ===== Chat pane ===== */
+  .chat-scroll {
+    flex: 1; overflow-y: auto;
+    padding: 28px 32px 120px;
+    scroll-behavior: smooth;
+  }
+  .chat-scroll::-webkit-scrollbar { width: 6px; }
+  .chat-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+
+  .msg-user {
+    margin-left: 48px;
+    background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
+    border: 1px solid #E0E7FF;
+    border-radius: 14px 14px 4px 14px;
+    padding: 12px 16px;
+    color: #1E293B;
+    font-size: 14px;
+    line-height: 1.6;
+    animation: fadeIn .4s ease-out;
+  }
+  .msg-agent {
+    margin-right: 48px;
+    margin-top: 20px;
+    animation: fadeIn .4s ease-out;
+  }
+  .agent-head {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .agent-avatar {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: #fff;
+  }
+  .agent-name {
+    font-size: 12.5px; font-weight: 600; color: #334155;
+  }
+  .msg-body {
+    font-size: 14px; line-height: 1.7; color: #1E293B;
+    padding-left: 32px;
+  }
+
+  /* ===== Skill pills ===== */
+  .skill-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px;
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 999px;
+    font-size: 12px;
+    color: #475569;
+    margin: 4px 6px 4px 0;
+    transition: all .3s;
+    animation: fadeIn .3s;
+  }
+  .skill-pill .spinner {
+    width: 10px; height: 10px;
+    border: 1.5px solid #CBD5E1;
+    border-top-color: #6366F1;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  .skill-pill.done {
+    background: linear-gradient(135deg, #ECFDF5, #F0FDF4);
+    border-color: #BBF7D0;
+    color: #047857;
+  }
+  .skill-pill.done .icon-done {
+    color: #10B981; font-size: 12px; font-weight: 700;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== Confirm chips ===== */
+  .chip-row {
+    display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;
+  }
+  .chip-group {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 4px 4px 12px;
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .chip-group .label { color: #64748B; margin-right: 4px; }
+  .chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    color: #64748B;
+    transition: all .15s;
+  }
+  .chip:hover { color: #0F172A; }
+  .chip.active {
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    color: #fff;
+  }
+
+  /* ===== Stats bar ===== */
+  .stats {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    padding: 16px;
+    margin-top: 14px;
+    background: linear-gradient(135deg, #F8FAFC, #fff);
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+  }
+  .stat-num {
+    font-size: 22px; font-weight: 600; color: #0F172A;
+    letter-spacing: -0.01em;
+  }
+  .stat-lbl { font-size: 11px; color: #64748B; margin-top: 2px; }
+
+  /* ===== Action buttons ===== */
+  .action-row {
+    display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+    transition: all .2s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4); }
+  .btn-ghost {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    color: #334155;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-ghost:hover { background: #F8FAFC; border-color: #CBD5E1; }
+
+  /* ===== Chat input (bottom) ===== */
+  .chat-input-wrap {
+    padding: 14px 28px 20px;
+    background: linear-gradient(180deg, transparent, #FAFBFC 30%);
+  }
+  .chat-input {
+    display: flex; align-items: center; gap: 10px;
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+  .chat-input input {
+    flex: 1; border: none; outline: none; background: transparent;
+    font-size: 13.5px; color: #0F172A;
+  }
+  .chat-input input::placeholder { color: #94A3B8; }
+
+  /* ===== Workspace ===== */
+  .work-head {
+    padding: 16px 24px;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .work-title { font-size: 13px; font-weight: 600; color: #0F172A; display: flex; align-items: center; gap: 8px; }
+  .work-progress {
+    font-size: 11.5px; color: #64748B;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .work-scroll {
+    flex: 1; overflow-y: auto;
+    padding: 20px 24px 40px;
+  }
+  .work-scroll::-webkit-scrollbar { width: 6px; }
+  .work-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+
+  .artifact {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    animation: slideIn .5s ease-out;
+    transition: all .2s;
+  }
+  .artifact:hover { box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .art-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .art-title {
+    font-size: 13px; font-weight: 600; color: #0F172A;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .art-badge {
+    font-size: 10.5px; color: #10B981; font-weight: 500;
+    padding: 2px 8px; background: #ECFDF5; border-radius: 999px;
+  }
+  .art-body { font-size: 12.5px; color: #475569; line-height: 1.7; }
+
+  /* Capability radar-ish mini */
+  .cap-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  }
+  .cap-item {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; padding: 6px 10px; background: #F8FAFC; border-radius: 6px;
+  }
+  .cap-item .bar {
+    width: 60px; height: 4px; background: #E2E8F0; border-radius: 2px; overflow: hidden; margin-left: 8px;
+  }
+  .cap-item .bar-fill {
+    height: 100%; border-radius: 2px;
+  }
+  .bar-low { background: linear-gradient(90deg, #F87171, #FB923C); }
+  .bar-mid { background: linear-gradient(90deg, #FCD34D, #FBBF24); }
+  .bar-high { background: linear-gradient(90deg, #34D399, #10B981); }
+
+  /* Course tree */
+  .course-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; padding: 7px 0;
+    border-bottom: 1px dashed #F1F5F9;
+  }
+  .course-row:last-child { border-bottom: none; }
+  .course-row .tag {
+    font-size: 10.5px; padding: 2px 7px; border-radius: 999px;
+    background: #EEF2FF; color: #4338CA; margin-left: 6px;
+  }
+  .course-row .tag.offline { background: #FEF3C7; color: #B45309; }
+  .course-row .tag.ai { background: #F3E8FF; color: #7C3AED; }
+
+  /* Schedule */
+  .sched {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px;
+    font-size: 10px; color: #64748B;
+  }
+  .sched .wk {
+    text-align: center; padding: 4px 0; border-radius: 4px;
+    background: #F8FAFC; border: 1px solid #F1F5F9;
+  }
+  .sched .wk.on { background: linear-gradient(180deg, #EEF2FF, #F5F3FF); border-color: #C7D2FE; color: #4338CA; }
+  .sched .wk.milestone { background: linear-gradient(180deg, #FEF3C7, #FDE68A); border-color: #FBBF24; color: #B45309; font-weight: 500; }
+
+  /* Trainer */
+  .trainer {
+    display: flex; align-items: center; gap: 10px; padding: 8px 0;
+    border-bottom: 1px dashed #F1F5F9; font-size: 12px;
+  }
+  .trainer:last-child { border-bottom: none; }
+  .avatar-sm {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, #A5B4FC, #C4B5FD);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 11px; font-weight: 500;
+  }
+
+  /* KPI */
+  .kpi-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; padding: 6px 0;
+    border-bottom: 1px dashed #F1F5F9;
+  }
+  .kpi-row:last-child { border-bottom: none; }
+  .kpi-val { font-weight: 500; color: #0F172A; }
+
+  /* Email */
+  .email-frame {
+    border: 1px solid #F1F5F9; border-radius: 8px;
+    padding: 12px; font-size: 12px; color: #334155;
+    line-height: 1.7; background: #FAFBFC;
+  }
+  .email-frame .from { color: #64748B; font-size: 11px; margin-bottom: 6px; }
+
+  /* Typing cursor */
+  .typing::after {
+    content: '▍';
+    display: inline-block;
+    color: #6366F1;
+    animation: blink 1s infinite;
+    margin-left: 2px;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .empty-work {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 60%; color: #94A3B8; font-size: 13px;
+  }
+
+  /* Hidden initially */
+  .hidden-init { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="back-link" onclick="location.href='ai-learning-v2.html'">
+    <span>←</span>
+    <span>返回 AI Learning</span>
+  </div>
+  <div class="text-slate-300">/</div>
+  <div class="flex items-center gap-2 text-sm">
+    <span class="status-dot"></span>
+    <span class="font-medium text-slate-800">正在创建「领导力加速营」</span>
+    <span id="elapsed" class="text-xs text-slate-400 ml-2">用时 0 秒</span>
+  </div>
+  <div class="ml-auto flex items-center gap-2 text-xs text-slate-500">
+    <span class="px-2 py-1 rounded bg-slate-100">⌘ + Enter 插话</span>
+    <span class="px-2 py-1 rounded bg-slate-100">Esc 暂停</span>
+  </div>
+</div>
+
+<!-- Split layout -->
+<div class="split">
+
+  <!-- Left: Chat -->
+  <div class="pane-chat">
+    <div class="chat-scroll" id="chatScroll">
+
+      <!-- T0: user message -->
+      <div class="msg-user" id="msg-user-0">
+        刚完成人才盘点，有 14 位高潜员工，帮我设计一个领导力加速营
+      </div>
+
+      <!-- Messages get appended here by script -->
+      <div id="messages"></div>
+
+    </div>
+
+    <!-- Input bar (disabled during auto-play) -->
+    <div class="chat-input-wrap">
+      <div class="chat-input">
+        <span class="text-lg">✨</span>
+        <input id="chat-input" placeholder="AI 正在工作，你也可以继续输入指示…" />
+        <button class="bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-xs px-3 h-7 rounded-md">发送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Workspace -->
+  <div class="pane-work">
+    <div class="work-head">
+      <div class="work-title">
+        <span>🗂</span>
+        <span>实时工作区</span>
+        <span class="text-xs text-slate-400 font-normal ml-1">领导力加速营 · 2026 Q2</span>
+      </div>
+      <div class="work-progress">
+        <span id="work-progress-text">0 / 7 已完成</span>
+      </div>
+    </div>
+    <div class="work-scroll" id="workScroll">
+      <div class="empty-work" id="emptyWork">
+        <div class="text-3xl mb-3">✨</div>
+        <div>AI 会把创建中的产物实时放在这里</div>
+        <div class="text-xs text-slate-400 mt-1">能力画像 · 课程树 · 排期 · 讲师 · KPI · 通知</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ============ Helpers ============
+  const $messages = document.getElementById('messages');
+  const $chat = document.getElementById('chatScroll');
+  const $work = document.getElementById('workScroll');
+  const $empty = document.getElementById('emptyWork');
+  const $progressText = document.getElementById('work-progress-text');
+  const $elapsed = document.getElementById('elapsed');
+
+  let artifactCount = 0;
+  const totalArtifacts = 7;
+  const startTime = Date.now();
+  const elapsedTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - startTime) / 1000);
+    $elapsed.textContent = `用时 ${s} 秒`;
+  }, 200);
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+  function scrollChat() {
+    requestAnimationFrame(() => { $chat.scrollTop = $chat.scrollHeight; });
+  }
+  function scrollWork() {
+    requestAnimationFrame(() => { $work.scrollTop = $work.scrollHeight; });
+  }
+
+  function addAgentMsg(html, id) {
+    const div = document.createElement('div');
+    div.className = 'msg-agent';
+    if (id) div.id = id;
+    div.innerHTML = `
+      <div class="agent-head">
+        <div class="agent-avatar">✨</div>
+        <div class="agent-name">AI Learning Agent</div>
+      </div>
+      <div class="msg-body">${html}</div>
+    `;
+    $messages.appendChild(div);
+    scrollChat();
+    return div;
+  }
+
+  function addUserMsg(text) {
+    const div = document.createElement('div');
+    div.className = 'msg-user mt-5';
+    div.textContent = text;
+    $messages.appendChild(div);
+    scrollChat();
+    return div;
+  }
+
+  async function typeText(el, html, speed = 18) {
+    el.innerHTML = '';
+    el.classList.add('typing');
+    // Strip HTML tags for typing effect, then restore
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    const plain = tmp.innerText;
+    for (let i = 0; i < plain.length; i++) {
+      el.textContent += plain[i];
+      if (i % 3 === 0) scrollChat();
+      await sleep(speed);
+    }
+    el.classList.remove('typing');
+    el.innerHTML = html;
+    scrollChat();
+  }
+
+  function addSkillPill(container, icon, label) {
+    const pill = document.createElement('span');
+    pill.className = 'skill-pill';
+    pill.innerHTML = `<span class="spinner"></span><span>${icon}</span><span>${label}</span>`;
+    container.appendChild(pill);
+    scrollChat();
+    return pill;
+  }
+
+  function donePill(pill) {
+    pill.classList.add('done');
+    pill.querySelector('.spinner').outerHTML = '<span class="icon-done">✓</span>';
+  }
+
+  function addArtifact(html) {
+    if ($empty) { $empty.style.display = 'none'; }
+    const div = document.createElement('div');
+    div.className = 'artifact';
+    div.innerHTML = html;
+    $work.appendChild(div);
+    artifactCount++;
+    $progressText.textContent = `${artifactCount} / ${totalArtifacts} 已完成`;
+    scrollWork();
+    return div;
+  }
+
+  // ============ The flow ============
+  async function runFlow() {
+    await sleep(700);
+
+    // ========== T1: 读取数据 ==========
+    const a1 = addAgentMsg('', 'a1');
+    const body1 = a1.querySelector('.msg-body');
+    await typeText(body1, '先读一下你们的人才盘点结果，看看这 14 位是谁、他们的能力画像长什么样。', 22);
+
+    const pills1 = document.createElement('div');
+    pills1.style.marginTop = '10px';
+    body1.appendChild(pills1);
+
+    const p1a = addSkillPill(pills1, '🧠', '读取 人才盘点 2026 Q1');
+    await sleep(1400);
+    donePill(p1a);
+    const p1b = addSkillPill(pills1, '📊', '生成群体能力画像');
+    await sleep(1600);
+    donePill(p1b);
+
+    // Workspace: 能力画像
+    addArtifact(`
+      <div class="art-head">
+        <div class="art-title"><span>🧠</span><span>14 位高潜 · 群体能力画像</span></div>
+        <div class="art-badge">刚生成</div>
+      </div>
+      <div class="art-body">
+        <div class="text-xs text-slate-500 mb-2">来自 6 维组织能力模型 · 基于 2026 Q1 盘点</div>
+        <div class="cap-grid">
+          <div class="cap-item"><span>业务专业度</span><div class="bar"><div class="bar-fill bar-high" style="width:88%"></div></div></div>
+          <div class="cap-item"><span>执行力</span><div class="bar"><div class="bar-fill bar-high" style="width:85%"></div></div></div>
+          <div class="cap-item"><span>团队影响力</span><div class="bar"><div class="bar-fill bar-mid" style="width:62%"></div></div></div>
+          <div class="cap-item"><span>战略思维 ⚠︎</span><div class="bar"><div class="bar-fill bar-low" style="width:42%"></div></div></div>
+          <div class="cap-item"><span>跨部门协作 ⚠︎</span><div class="bar"><div class="bar-fill bar-low" style="width:48%"></div></div></div>
+          <div class="cap-item"><span>变革领导力</span><div class="bar"><div class="bar-fill bar-mid" style="width:58%"></div></div></div>
+        </div>
+        <div class="mt-2 text-xs" style="color:#B45309;">⚠︎ 共同短板：战略思维、跨部门协作</div>
+      </div>
+    `);
+
+    await sleep(600);
+
+    // ========== T2: 提出方案 + confirm chips ==========
+    const a2 = addAgentMsg('', 'a2');
+    const body2 = a2.querySelector('.msg-body');
+    await typeText(body2, '有意思——共同短板集中在「战略思维」和「跨部门协作」，这两项跟他们下一级的岗位画像差距最大。我打算围绕这两点设计。几个参数先跟你确认：', 20);
+
+    const chipRow = document.createElement('div');
+    chipRow.className = 'chip-row';
+    chipRow.innerHTML = `
+      <div class="chip-group">
+        <span class="label">周期</span>
+        <span class="chip">6 周</span>
+        <span class="chip active">8 周</span>
+        <span class="chip">12 周</span>
+      </div>
+      <div class="chip-group">
+        <span class="label">预算</span>
+        <span class="chip">¥50K</span>
+        <span class="chip active">¥80K</span>
+        <span class="chip">¥120K</span>
+      </div>
+      <div class="chip-group">
+        <span class="label">形式</span>
+        <span class="chip">纯线上</span>
+        <span class="chip">纯线下</span>
+        <span class="chip active">混合式</span>
+      </div>
+    `;
+    body2.appendChild(chipRow);
+    scrollChat();
+
+    await sleep(2400);
+
+    // ========== T3: user confirms ==========
+    addUserMsg('就按默认这套，开始。');
+    await sleep(700);
+
+    // ========== T4: 并行调度多个技能 ==========
+    const a4 = addAgentMsg('', 'a4');
+    const body4 = a4.querySelector('.msg-body');
+    await typeText(body4, '好。我会并行调度 6 个技能，大约 20 秒出完整方案——你可以在右边实时看到每一块产出。', 20);
+
+    const pills4 = document.createElement('div');
+    pills4.style.marginTop = '10px';
+    body4.appendChild(pills4);
+
+    // Pill: 匹配课程
+    const p4a = addSkillPill(pills4, '📚', '从课程库匹配候选');
+    await sleep(1500);
+    donePill(p4a);
+    addArtifact(`
+      <div class="art-head">
+        <div class="art-title"><span>📚</span><span>课程树 · 12 门课 + 5 场线下 + 3 次 AI 陪练</span></div>
+        <div class="art-badge">刚生成</div>
+      </div>
+      <div class="art-body">
+        <div class="text-xs text-slate-500 mb-2">围绕「战略思维 + 跨部门协作」主题，按 3 个模块组织</div>
+        <div class="course-row"><span><b>M1</b> 战略地图：看懂生意的底层逻辑</span><span><span class="tag">线上</span><span class="tag">2h</span></span></div>
+        <div class="course-row"><span><b>M1</b> 高管思维工作坊</span><span><span class="tag offline">线下</span><span class="tag">1 天</span></span></div>
+        <div class="course-row"><span><b>M2</b> 跨部门谈判 AI 陪练（3 个场景）</span><span><span class="tag ai">AI 陪练</span><span class="tag">3×30min</span></span></div>
+        <div class="course-row"><span><b>M2</b> 向上管理与影响力</span><span><span class="tag">线上</span><span class="tag">1.5h</span></span></div>
+        <div class="course-row"><span><b>M3</b> 商业模拟 · 经营沙盘</span><span><span class="tag offline">线下</span><span class="tag">2 天</span></span></div>
+        <div class="course-row text-xs text-slate-400 italic"><span>…还有 8 门 ✦ 展开查看全部 20 项</span><span>→</span></div>
+      </div>
+    `);
+
+    // Pill: 匹配讲师
+    const p4b = addSkillPill(pills4, '🤝', '匹配内部讲师 & 外部导师');
+    await sleep(1600);
+    donePill(p4b);
+    addArtifact(`
+      <div class="art-head">
+        <div class="art-title"><span>🤝</span><span>讲师阵容 · 5 位已确认档期</span></div>
+        <div class="art-badge">可直接派课</div>
+      </div>
+      <div class="art-body">
+        <div class="trainer">
+          <div class="avatar-sm">陈</div>
+          <div class="flex-1">
+            <div class="font-medium text-slate-800">陈凯 · CFO</div>
+            <div class="text-xs text-slate-500">主讲 战略地图 · 历史评分 4.9 · 5/12 可用</div>
+          </div>
+          <span class="text-xs text-emerald-600">✓ 档期匹配</span>
+        </div>
+        <div class="trainer">
+          <div class="avatar-sm">Lin</div>
+          <div class="flex-1">
+            <div class="font-medium text-slate-800">Linda 导师（外部）</div>
+            <div class="text-xs text-slate-500">高管工作坊 · 前 BCG 合伙人 · ¥18K/天</div>
+          </div>
+          <span class="text-xs text-emerald-600">✓ 已询价</span>
+        </div>
+        <div class="trainer">
+          <div class="avatar-sm">王</div>
+          <div class="flex-1">
+            <div class="font-medium text-slate-800">王雪 · HRVP</div>
+            <div class="text-xs text-slate-500">跨部门协作 · 历史评分 4.7</div>
+          </div>
+          <span class="text-xs text-emerald-600">✓ 档期匹配</span>
+        </div>
+        <div class="trainer text-xs text-slate-400 italic">
+          <div class="avatar-sm" style="background:#F1F5F9;color:#94A3B8;">+2</div>
+          <div class="flex-1">另有 2 位讲师已预约</div>
+          <span>→</span>
+        </div>
+      </div>
+    `);
+
+    // Pill: 智能排期
+    const p4c = addSkillPill(pills4, '📅', '智能排期（避让业务高峰）');
+    await sleep(1500);
+    donePill(p4c);
+    addArtifact(`
+      <div class="art-head">
+        <div class="art-title"><span>📅</span><span>8 周排期 · 已避开 5 月季度冲刺</span></div>
+        <div class="art-badge">已规划</div>
+      </div>
+      <div class="art-body">
+        <div class="text-xs text-slate-500 mb-2">开营 5/6 → 结营 6/28 · 每周均不超过 4h 学习负担</div>
+        <div class="sched">
+          <div class="wk milestone">W1<br>开营</div>
+          <div class="wk on">W2</div>
+          <div class="wk on">W3</div>
+          <div class="wk milestone">W4<br>工作坊</div>
+          <div class="wk on">W5</div>
+          <div class="wk on">W6</div>
+          <div class="wk milestone">W7<br>沙盘</div>
+          <div class="wk milestone">W8<br>结营</div>
+        </div>
+        <div class="mt-2 text-xs text-slate-500">⚠︎ 检测到 5/22 为部分学员季度汇报日 → 该周仅安排 1 节线上课</div>
+      </div>
+    `);
+
+    // Pill: AI 陪练
+    const p4d = addSkillPill(pills4, '🎯', '设计 AI 陪练场景');
+    await sleep(1400);
+    donePill(p4d);
+    addArtifact(`
+      <div class="art-head">
+        <div class="art-title"><span>🎯</span><span>AI 陪练 · 3 个定制场景</span></div>
+        <div class="art-badge">已配 Prompt</div>
+      </div>
+      <div class="art-body">
+        <div class="course-row"><span>🎭 <b>场景 1</b>：跟财务 BP 争取预算扩容</span><span class="tag ai">中等难度</span></div>
+        <div class="course-row"><span>🎭 <b>场景 2</b>：说服销售总监采用新激励方案</span><span class="tag ai">高难度</span></div>
+        <div class="course-row"><span>🎭 <b>场景 3</b>：给董事会做 15 分钟业务汇报</span><span class="tag ai">高难度</span></div>
+        <div class="mt-2 text-xs text-slate-500">每个场景配自动评分卡 · 学员可反复练习 · AI 会追问你真实业务细节</div>
+      </div>
+    `);
+
+    // Pill: KPI
+    const p4e = addSkillPill(pills4, '📊', '设计评估 KPI');
+    await sleep(1300);
+    donePill(p4e);
+    addArtifact(`
+      <div class="art-head">
+        <div class="art-title"><span>📊</span><span>效果评估 KPI · 四层模型</span></div>
+        <div class="art-badge">可追踪</div>
+      </div>
+      <div class="art-body">
+        <div class="kpi-row"><span>L1 · 满意度（结营问卷）</span><span class="kpi-val">≥ 4.5 / 5</span></div>
+        <div class="kpi-row"><span>L2 · 知识掌握（AI 陪练通关率）</span><span class="kpi-val">≥ 85%</span></div>
+        <div class="kpi-row"><span>L3 · 行为改变（360 复盘 vs 开营前）</span><span class="kpi-val">战略/协作维度 +15%</span></div>
+        <div class="kpi-row"><span>L4 · 业务影响（半年后晋升率）</span><span class="kpi-val">目标 ≥ 40%（6 人晋升）</span></div>
+      </div>
+    `);
+
+    // Pill: 通知
+    const p4f = addSkillPill(pills4, '📧', '起草开营通知');
+    await sleep(1300);
+    donePill(p4f);
+    addArtifact(`
+      <div class="art-head">
+        <div class="art-title"><span>📧</span><span>开营通知邮件（草稿）</span></div>
+        <div class="art-badge">待你审核</div>
+      </div>
+      <div class="art-body">
+        <div class="email-frame">
+          <div class="from">发件人：AI Learning &lt;learning@company.com&gt; · 收件人：14 位高潜学员 + 直属 leader</div>
+          <div><b>恭喜入选 · 领导力加速营 2026 Q2 即将开营</b></div>
+          <div class="mt-2" style="color:#64748B;">
+            你之所以收到这封邮件，是因为在 Q1 盘点中被识别为具备下一级岗位潜力的核心 14 人之一。
+            未来 8 周，我们会围绕「战略思维」与「跨部门协作」两个关键议题，配合 3 场 AI 陪练、5 场导师工作坊以及经营沙盘，帮你把这两块补齐。
+            首节课 <b>5/6（周二）19:30 · 线上开营仪式</b>，由 CFO 陈凯主讲。
+          </div>
+          <div class="mt-3 text-xs text-indigo-600">→ 学习平台入口 · 日历已自动同步</div>
+        </div>
+      </div>
+    `);
+
+    // Pill: 预算
+    const p4g = addSkillPill(pills4, '💰', '估算总成本');
+    await sleep(1100);
+    donePill(p4g);
+    addArtifact(`
+      <div class="art-head">
+        <div class="art-title"><span>💰</span><span>预算明细 · 合计 ¥76,400</span></div>
+        <div class="art-badge">在预算内</div>
+      </div>
+      <div class="art-body">
+        <div class="kpi-row"><span>外部导师（Linda · 2 天）</span><span class="kpi-val">¥36,000</span></div>
+        <div class="kpi-row"><span>经营沙盘（含场地 · 2 天）</span><span class="kpi-val">¥22,000</span></div>
+        <div class="kpi-row"><span>AI 陪练 license（14 人 × 8 周）</span><span class="kpi-val">¥9,800</span></div>
+        <div class="kpi-row"><span>材料、餐饮、结营仪式</span><span class="kpi-val">¥8,600</span></div>
+        <div class="kpi-row" style="font-weight:600;color:#0F172A;border-top:1px solid #E2E8F0;padding-top:8px;margin-top:4px;">
+          <span>小计（预算 ¥80K · 结余 ¥3,600）</span><span>¥76,400</span>
+        </div>
+      </div>
+    `);
+
+    await sleep(900);
+
+    // ========== T5: final summary ==========
+    const a5 = addAgentMsg('', 'a5');
+    const body5 = a5.querySelector('.msg-body');
+    await typeText(body5, '搞定。方案已经在右边工作区了，这是一眼版的数字：', 22);
+
+    const stats = document.createElement('div');
+    stats.className = 'stats';
+    stats.innerHTML = `
+      <div><div class="stat-num">14</div><div class="stat-lbl">位高潜学员</div></div>
+      <div><div class="stat-num">8</div><div class="stat-lbl">周 · 混合式</div></div>
+      <div><div class="stat-num">12+5+3</div><div class="stat-lbl">课 · 工作坊 · 陪练</div></div>
+      <div><div class="stat-num">¥76K</div><div class="stat-lbl">预算（结余 ¥3.6K）</div></div>
+      <div><div class="stat-num">5</div><div class="stat-lbl">讲师已确认</div></div>
+    `;
+    body5.appendChild(stats);
+
+    const actions = document.createElement('div');
+    actions.className = 'action-row';
+    actions.innerHTML = `
+      <button class="btn-primary" onclick="onCreate()">✓ 一键创建项目</button>
+      <button class="btn-ghost" onclick="onPreview()">预览学员视角</button>
+    `;
+    body5.appendChild(actions);
+
+    const hint = document.createElement('div');
+    hint.className = 'text-xs text-slate-400 mt-3 pl-0';
+    hint.innerHTML = '💡 创建后会自动发布到学员日历、推送开营通知、并把 KPI 绑定到你们 HR 系统的 360 模块。';
+    body5.appendChild(hint);
+
+    scrollChat();
+    clearInterval(elapsedTimer);
+  }
+
+  // Action handlers
+  function onCreate() {
+    const dlg = document.createElement('div');
+    dlg.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.5);display:flex;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(4px);';
+    dlg.innerHTML = `
+      <div style="background:#fff;border-radius:16px;padding:32px;max-width:440px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+        <div style="font-size:48px;margin-bottom:12px;">🎉</div>
+        <div style="font-size:18px;font-weight:600;margin-bottom:8px;color:#0F172A;">项目已创建成功</div>
+        <div style="font-size:13px;color:#64748B;line-height:1.7;margin-bottom:20px;">
+          领导力加速营 2026 Q2 已发布 · 14 位学员已收到开营通知 · 讲师档期已锁定 · KPI 已绑定 360 系统。正在跳转到项目管理页…
+        </div>
+        <div style="width:24px;height:24px;margin:0 auto;border:2px solid #E0E7FF;border-top-color:#6366F1;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+      </div>
+    `;
+    document.body.appendChild(dlg);
+    setTimeout(() => {
+      window.location.href = 'leadership-accelerator-admin.html';
+    }, 1600);
+  }
+  function onPreview() {
+    window.location.href = 'leadership-accelerator-student.html';
+  }
+
+  // Kickoff
+  window.addEventListener('load', () => {
+    setTimeout(runFlow, 500);
+  });
+</script>
+
+</body>
+</html>

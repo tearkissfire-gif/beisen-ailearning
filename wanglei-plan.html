@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>王磊 · 30 天个性化上岗计划</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html, body {
+    font-family: -apple-system, "PingFang SC", "HarmonyOS Sans", "Microsoft YaHei", "Segoe UI", Inter, sans-serif;
+    background: #F5F7FA;
+    color: #1F2937;
+    font-size: 13px;
+  }
+
+  /* ===== Preview ribbon (student mode) ===== */
+  .preview-ribbon {
+    background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
+    border-bottom: 1px solid #E0E7FF;
+    padding: 8px 24px;
+    font-size: 12.5px; color: #4338CA;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .preview-ribbon .back {
+    background: #fff; color: #4338CA;
+    padding: 4px 12px; border-radius: 999px;
+    font-size: 12px; cursor: pointer; border: 1px solid #C7D2FE;
+  }
+  .preview-ribbon .back:hover { background: #EEF2FF; }
+
+  /* ===== Project header ===== */
+  .proj-head {
+    background: #fff;
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid #EEF0F3;
+  }
+  .proj-title {
+    font-size: 18px; font-weight: 600; color: #1F2937;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .proj-icon {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: linear-gradient(135deg, #8B5CF6, #EC4899);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 13px;
+  }
+  .proj-badge {
+    background: #F3E8FF; color: #7C3AED;
+    padding: 2px 10px; border-radius: 4px;
+    font-size: 12px; font-weight: 400;
+  }
+  .proj-badge.ai {
+    background: linear-gradient(135deg, #EDE9FE, #FCE7F3);
+    color: #7C3AED; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .proj-meta {
+    display: flex; align-items: center; gap: 32px;
+    font-size: 12.5px; color: #595959;
+    margin-top: 10px;
+  }
+  .proj-meta-item { display: flex; align-items: center; gap: 6px; }
+  .proj-meta-item .lbl { color: #8C8C8C; }
+
+  /* ===== Body ===== */
+  .body-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    background: #F5F7FA;
+  }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    background: #fff;
+    border-right: 1px solid #EEF0F3;
+    min-height: calc(100vh - 110px);
+    padding: 12px 0;
+  }
+  .side-group {
+    padding: 8px 16px 6px;
+    font-size: 13px; color: #1F2937; font-weight: 500;
+  }
+  .side-item {
+    padding: 7px 16px 7px 32px;
+    font-size: 13px; color: #595959;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative;
+  }
+  .side-item:hover { background: #F5F7FA; color: #7C3AED; }
+  .side-item.active {
+    background: linear-gradient(90deg, #F3E8FF, transparent);
+    color: #7C3AED; font-weight: 500;
+  }
+  .side-item.active::before {
+    content: ''; position: absolute; left: 0; top: 6px; bottom: 6px;
+    width: 3px; background: #7C3AED; border-radius: 0 2px 2px 0;
+  }
+  .side-item .count { font-size: 11px; color: #8C8C8C; }
+  .side-item.active .count { color: #7C3AED; }
+
+  /* ===== Main ===== */
+  .main {
+    padding: 16px 20px 60px;
+  }
+  .toast {
+    background: linear-gradient(90deg, #ECFDF5, #F0FDFA);
+    border: 1px solid #A7F3D0;
+    color: #047857;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  /* ===== Card ===== */
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #EEF0F3;
+    margin-bottom: 14px;
+  }
+  .card-hd {
+    padding: 14px 20px;
+    border-bottom: 1px solid #F0F2F5;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 600; color: #1F2937;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-body { padding: 16px 20px; }
+  .card-hint {
+    font-size: 12px; color: #8C8C8C;
+  }
+
+  /* ===== Profile hero ===== */
+  .profile-hero {
+    background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 50%, #1E40AF 100%);
+    border-radius: 10px;
+    padding: 20px 24px;
+    color: #fff;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .profile-hero::before {
+    content: ''; position: absolute;
+    top: -40px; right: -40px; width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(236, 72, 153, 0.35), transparent 70%);
+  }
+  .ph-row {
+    display: flex; align-items: center; gap: 16px;
+    position: relative; z-index: 1;
+  }
+  .ph-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, #FBBF24, #F59E0B);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 600; color: #fff;
+    box-shadow: 0 4px 12px rgba(251, 191, 36, 0.35);
+  }
+  .ph-name { font-size: 22px; font-weight: 600; }
+  .ph-sub { font-size: 13px; opacity: 0.85; margin-top: 3px; }
+  .ph-tags {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-top: 10px;
+    position: relative; z-index: 1;
+  }
+  .ph-tag {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .ph-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+    position: relative; z-index: 1;
+  }
+  .ph-stat {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 10px 12px;
+    backdrop-filter: blur(6px);
+  }
+  .ph-stat-val { font-size: 18px; font-weight: 600; }
+  .ph-stat-lbl { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+
+  /* ===== Progress overview strip ===== */
+  .progress-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #EEF0F3;
+    margin-bottom: 14px;
+  }
+  .ps-cell {
+    padding: 16px 18px;
+    border-right: 1px solid #F0F2F5;
+  }
+  .ps-cell:last-child { border-right: none; }
+  .ps-num {
+    font-size: 22px; font-weight: 600; color: #1F2937;
+  }
+  .ps-num .sub { font-size: 12px; color: #8C8C8C; font-weight: 400; margin-left: 4px; }
+  .ps-lbl { font-size: 12px; color: #8C8C8C; margin-top: 2px; }
+  .ps-delta {
+    display: inline-block;
+    font-size: 11px;
+    color: #10B981;
+    margin-top: 2px;
+  }
+
+  /* ===== Calendar ===== */
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .cal-head {
+    font-size: 11px; color: #8C8C8C;
+    text-align: center; padding: 4px 0;
+    font-weight: 500;
+  }
+  .cal-day {
+    aspect-ratio: 1.15;
+    border-radius: 6px;
+    padding: 6px;
+    display: flex; flex-direction: column;
+    font-size: 11px;
+    background: #F8FAFC;
+    border: 1px solid transparent;
+    position: relative;
+    cursor: default;
+  }
+  .cal-day.empty { background: transparent; }
+  .cal-day .d { font-size: 13px; font-weight: 500; color: #1F2937; }
+  .cal-day .lbl { font-size: 10px; color: #64748B; margin-top: 2px; line-height: 1.2; }
+  .cal-day.w1 { background: #F5F3FF; }
+  .cal-day.w2 { background: #EFF6FF; }
+  .cal-day.w3 { background: #ECFDF5; }
+  .cal-day.w4 { background: #FFFBEB; }
+  .cal-day.done {
+    background: linear-gradient(135deg, #10B981, #059669) !important;
+    color: #fff;
+  }
+  .cal-day.done .d, .cal-day.done .lbl { color: #fff; }
+  .cal-day.today {
+    border: 2px solid #7C3AED;
+    background: #fff !important;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+  }
+  .cal-day.milestone::after {
+    content: '🏆';
+    position: absolute; top: 3px; right: 4px; font-size: 11px;
+  }
+  .cal-day.rest { opacity: 0.3; }
+  .cal-legend {
+    display: flex; gap: 14px;
+    margin-top: 14px; font-size: 11px; color: #64748B;
+    flex-wrap: wrap;
+  }
+  .cal-legend-dot {
+    display: inline-block; width: 10px; height: 10px;
+    border-radius: 3px; margin-right: 4px; vertical-align: middle;
+  }
+
+  /* ===== Capability radar area ===== */
+  .cap-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .cap-radar-box { padding: 16px; }
+  .cap-list {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .cap-item {
+    display: grid;
+    grid-template-columns: 90px 1fr 50px;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .cap-name { color: #475569; font-weight: 500; }
+  .cap-bar {
+    height: 10px; border-radius: 5px;
+    background: #F1F5F9; position: relative; overflow: visible;
+  }
+  .cap-bar .fill {
+    height: 100%; border-radius: 5px;
+    background: linear-gradient(90deg, #7C3AED, #EC4899);
+  }
+  .cap-bar .target {
+    position: absolute; top: -3px; bottom: -3px;
+    width: 2px; background: #0F172A;
+  }
+  .cap-bar .target::after {
+    content: ''; position: absolute;
+    top: -4px; left: -3px;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #0F172A;
+  }
+  .cap-val { font-size: 12px; color: #1F2937; font-weight: 600; text-align: right; }
+  .cap-val .t { font-weight: 400; color: #94A3B8; font-size: 10px; margin-left: 2px; }
+
+  /* ===== Course list ===== */
+  .course-list { display: flex; flex-direction: column; gap: 8px; }
+  .course-item {
+    display: grid;
+    grid-template-columns: 36px 1fr auto auto;
+    align-items: center; gap: 12px;
+    padding: 10px 12px;
+    background: #F8FAFC;
+    border-radius: 6px;
+    font-size: 12.5px;
+  }
+  .course-item:hover { background: #F1F5F9; }
+  .course-icon {
+    width: 32px; height: 32px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .course-icon.c1 { background: #EFF6FF; color: #2563EB; }
+  .course-icon.c2 { background: #FEF3C7; color: #B45309; }
+  .course-icon.c3 { background: #F3E8FF; color: #7C3AED; }
+  .course-icon.c4 { background: #FEE2E2; color: #B91C1C; }
+  .course-name { color: #1F2937; font-weight: 500; }
+  .course-meta { color: #8C8C8C; font-size: 11px; margin-top: 2px; }
+  .course-week {
+    font-size: 11px; color: #64748B;
+    padding: 3px 8px; border-radius: 999px;
+    background: #F1F5F9;
+  }
+  .course-status {
+    font-size: 11px; color: #10B981;
+    padding: 3px 10px; border-radius: 4px;
+    background: #D1FAE5;
+  }
+  .course-status.todo { color: #94A3B8; background: #F1F5F9; }
+  .course-status.inprog { color: #2563EB; background: #DBEAFE; }
+
+  /* ===== Mentor ===== */
+  .mentor-card {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 14px;
+    background: linear-gradient(135deg, #FFF7ED, #FEF3C7);
+    border-radius: 8px;
+    border: 1px solid #FED7AA;
+  }
+  .mentor-avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, #F59E0B, #EA580C);
+    color: #fff; font-size: 20px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .mentor-main { flex: 1; }
+  .mentor-name { font-size: 14px; font-weight: 600; color: #1F2937; }
+  .mentor-sub { font-size: 12px; color: #78716C; margin-top: 2px; }
+  .mentor-why {
+    font-size: 12px; color: #92400E;
+    background: rgba(255,255,255,0.6);
+    padding: 6px 10px; border-radius: 6px;
+    margin-top: 8px; line-height: 1.5;
+  }
+  .mentor-score {
+    font-size: 22px; font-weight: 600;
+    background: linear-gradient(90deg, #F59E0B, #EA580C);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  /* ===== Checkpoints ===== */
+  .cp-timeline {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .cp-item {
+    background: #fff;
+    border: 1px solid #EEF0F3;
+    border-radius: 8px;
+    padding: 14px;
+    position: relative;
+  }
+  .cp-day {
+    font-size: 11px; color: #8C8C8C;
+    display: flex; align-items: center; gap: 4px;
+    margin-bottom: 8px;
+  }
+  .cp-title {
+    font-size: 14px; font-weight: 600; color: #1F2937;
+    margin-bottom: 6px;
+  }
+  .cp-desc { font-size: 12px; color: #64748B; line-height: 1.6; margin-bottom: 10px; }
+  .cp-meta {
+    font-size: 11px; color: #94A3B8;
+    display: flex; gap: 10px;
+  }
+  .cp-item.done {
+    background: linear-gradient(135deg, #ECFDF5, #F0FDFA);
+    border-color: #A7F3D0;
+  }
+  .cp-item.done .cp-day { color: #059669; }
+  .cp-item.upcoming {
+    border-left: 3px solid #7C3AED;
+  }
+  .cp-badge {
+    font-size: 10px; padding: 2px 6px;
+    background: #D1FAE5; color: #059669;
+    border-radius: 3px;
+  }
+  .cp-badge.upcoming { background: #F3E8FF; color: #7C3AED; }
+  .cp-badge.future { background: #F1F5F9; color: #94A3B8; }
+
+  /* ===== AI insight box ===== */
+  .ai-insight {
+    background: linear-gradient(135deg, #F5F3FF, #FCE7F3);
+    border: 1px solid #DDD6FE;
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .ai-insight-hd {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; color: #6D28D9;
+    margin-bottom: 10px;
+  }
+  .ai-insight ul { padding-left: 0; list-style: none; }
+  .ai-insight li {
+    font-size: 12.5px; color: #1F2937; line-height: 1.65;
+    padding: 6px 0 6px 22px;
+    position: relative;
+  }
+  .ai-insight li::before {
+    content: '💡'; position: absolute; left: 0; top: 6px;
+    font-size: 12px;
+  }
+  .ai-insight .hi {
+    background: linear-gradient(120deg, transparent 0%, transparent 10%, #FDE68A 10%, #FDE68A 90%, transparent 90%);
+    padding: 1px 3px;
+  }
+
+  /* ===== Sub-tabs ===== */
+  .sub-tabs {
+    background: #fff;
+    border-bottom: 1px solid #EEF0F3;
+    padding: 0 20px;
+    display: flex; gap: 28px;
+    margin: -16px -20px 14px;
+  }
+  .sub-tab {
+    padding: 12px 0 10px;
+    font-size: 13.5px; color: #595959;
+    cursor: pointer; position: relative;
+  }
+  .sub-tab.active {
+    color: #7C3AED; font-weight: 500;
+  }
+  .sub-tab.active::after {
+    content: ''; position: absolute;
+    bottom: -1px; left: 0; right: 0; height: 2px;
+    background: #7C3AED; border-radius: 1px;
+  }
+
+  /* ===== STUDENT VIEW ===== */
+  .stu-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 24px 60px;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 16px;
+  }
+  .stu-hero {
+    background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 45%, #DB2777 100%);
+    border-radius: 12px;
+    padding: 24px 28px;
+    color: #fff;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stu-hero::before {
+    content: ''; position: absolute;
+    top: -60px; right: -60px; width: 260px; height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.15), transparent 70%);
+  }
+  .stu-hero h2 { font-size: 22px; font-weight: 600; }
+  .stu-hero .sub { font-size: 13px; opacity: 0.85; margin-top: 6px; }
+  .stu-hero-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+    position: relative; z-index: 1;
+  }
+  .stu-hero-box {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 12px 14px;
+    border-radius: 8px;
+    backdrop-filter: blur(6px);
+  }
+  .stu-hero-box .lbl { font-size: 11px; opacity: 0.75; }
+  .stu-hero-box .val { font-size: 15px; font-weight: 600; margin-top: 4px; }
+  .stu-progress-line {
+    margin-top: 16px;
+    position: relative; z-index: 1;
+  }
+  .stu-progress-line .bar {
+    height: 8px; background: rgba(255,255,255,0.15);
+    border-radius: 4px; overflow: hidden;
+    margin-top: 6px;
+  }
+  .stu-progress-line .fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FDE68A, #F59E0B);
+    border-radius: 4px;
+    width: 20%;
+  }
+  .stu-progress-line .row {
+    display: flex; justify-content: space-between;
+    font-size: 12px;
+  }
+
+  /* Today */
+  .today-card {
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #EEF0F3;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+  .today-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .today-head h3 {
+    font-size: 15px; font-weight: 600; color: #1F2937;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .today-list {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .today-item {
+    display: grid;
+    grid-template-columns: 70px 1fr auto;
+    align-items: center; gap: 12px;
+    padding: 10px 12px;
+    background: #F8FAFC;
+    border-radius: 6px;
+    font-size: 12.5px;
+  }
+  .today-time {
+    font-size: 11px; font-weight: 600; color: #7C3AED;
+  }
+  .today-title { color: #1F2937; font-weight: 500; }
+  .today-sub { color: #8C8C8C; font-size: 11px; margin-top: 2px; }
+  .today-btn {
+    background: linear-gradient(135deg, #7C3AED, #DB2777);
+    color: #fff; font-size: 11.5px;
+    padding: 5px 12px; border-radius: 4px;
+    border: none; cursor: pointer;
+  }
+  .today-btn.done {
+    background: #F1F5F9; color: #10B981;
+  }
+  .today-btn.later {
+    background: transparent; color: #64748B;
+    border: 1px solid #CBD5E1;
+  }
+
+  /* Side cards */
+  .side-card {
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #EEF0F3;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .side-card h4 {
+    font-size: 13px; font-weight: 600; color: #1F2937;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .stu-milestone {
+    background: linear-gradient(135deg, #F59E0B, #EC4899);
+    color: #fff;
+    border-radius: 10px;
+    padding: 18px 16px;
+    margin-bottom: 12px;
+  }
+  .stu-milestone .count {
+    font-size: 40px; font-weight: 600; line-height: 1;
+  }
+  .stu-milestone .lbl {
+    font-size: 12px; opacity: 0.9; margin-top: 2px;
+  }
+  .stu-milestone .desc {
+    font-size: 12px; opacity: 0.95; margin-top: 10px;
+    line-height: 1.5;
+  }
+  .achievement-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .ach-box {
+    background: #F8FAFC;
+    padding: 10px; border-radius: 6px;
+    text-align: center;
+  }
+  .ach-val {
+    font-size: 18px; font-weight: 600;
+    background: linear-gradient(90deg, #7C3AED, #DB2777);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .ach-lbl { font-size: 11px; color: #8C8C8C; margin-top: 2px; }
+
+  .stu-mentor {
+    padding: 14px;
+    background: linear-gradient(135deg, #FFF7ED, #FEF3C7);
+    border-radius: 10px;
+    border: 1px solid #FED7AA;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .stu-mentor .avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #F59E0B, #EA580C);
+    color: #fff; font-size: 18px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stu-mentor .name { font-size: 13px; font-weight: 600; color: #1F2937; }
+  .stu-mentor .pos { font-size: 11px; color: #78716C; margin-top: 1px; }
+  .stu-mentor .talk {
+    font-size: 12px; color: #92400E;
+    background: rgba(255,255,255,0.7);
+    padding: 6px 8px; border-radius: 6px;
+    margin-top: 6px;
+  }
+
+  /* Weeks */
+  .week-nav {
+    display: flex; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .week-chip {
+    padding: 7px 14px; font-size: 12.5px;
+    background: #F1F5F9; color: #64748B;
+    border-radius: 999px; cursor: pointer;
+    font-weight: 500;
+  }
+  .week-chip.active {
+    background: linear-gradient(135deg, #7C3AED, #DB2777);
+    color: #fff;
+  }
+
+  /* AI coach chat hint */
+  .stu-ai-hint {
+    background: #1E1B4B;
+    border-radius: 12px;
+    padding: 16px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .stu-ai-hint::before {
+    content: ''; position: absolute;
+    top: -30px; right: -30px; width: 140px; height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.4), transparent 70%);
+  }
+  .stu-ai-hint h4 {
+    font-size: 13px; font-weight: 600; color: #fff;
+    position: relative; z-index: 1;
+  }
+  .stu-ai-hint .msg {
+    font-size: 12px; opacity: 0.9;
+    margin-top: 8px;
+    position: relative; z-index: 1;
+    line-height: 1.6;
+  }
+  .stu-ai-hint .btn {
+    background: linear-gradient(135deg, #8B5CF6, #EC4899);
+    color: #fff; font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-top: 10px;
+    display: inline-block; cursor: pointer;
+    position: relative; z-index: 1;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ========== STUDENT PREVIEW RIBBON ========== -->
+<div id="previewRibbon" class="preview-ribbon hidden">
+  <div class="flex items-center gap-2">
+    <span>👀</span>
+    <span>你正在以 <b>王磊（销售部·新人）</b> 的身份预览学员视角</span>
+  </div>
+  <button class="back" onclick="switchMode('admin')">← 回到管理视角</button>
+</div>
+
+<!-- ========== ADMIN VIEW ========== -->
+<div id="adminView">
+
+  <div class="proj-head">
+    <div class="proj-title">
+      <span class="proj-icon">🚀</span>
+      <span>王磊 · 30 天个性化上岗计划</span>
+      <span class="proj-badge">销售部 · 新人</span>
+      <span class="proj-badge ai">✨ AI 生成</span>
+    </div>
+    <div class="proj-meta">
+      <div class="proj-meta-item"><span class="lbl">培养对象：</span>王磊（销售部 · 北京）</div>
+      <div class="proj-meta-item"><span class="lbl">计划周期：</span>2026.04.16 – 2026.05.15（30 天）</div>
+      <div class="proj-meta-item"><span class="lbl">师傅：</span>黄浩宇（销售高级经理）</div>
+      <div class="proj-meta-item"><span class="lbl">目标：</span>通过销售 L3 任职资格</div>
+      <div style="margin-left: auto; display: flex; gap: 8px;">
+        <button onclick="switchMode('student')" style="padding: 5px 14px; background: #fff; border: 1px solid #D9D9D9; border-radius: 4px; color: #595959; cursor: pointer;">👁️ 学员视角</button>
+        <button style="padding: 5px 14px; background: #7C3AED; border: 1px solid #7C3AED; border-radius: 4px; color: #fff; cursor: pointer;">导出计划</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="body-grid">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="side-group">培养方案</div>
+      <div class="side-item active">计划总览 <span class="count"></span></div>
+      <div class="side-item">能力画像 <span class="count">9 维</span></div>
+      <div class="side-item">学习路径 <span class="count">12 + 4 + 3</span></div>
+      <div class="side-item">关卡测评 <span class="count">3 场</span></div>
+      <div class="side-group" style="margin-top: 12px;">师带徒</div>
+      <div class="side-item">师傅：黄浩宇 <span class="count">92%</span></div>
+      <div class="side-item">每日打卡 <span class="count"></span></div>
+      <div class="side-item">周复盘 <span class="count">4 次</span></div>
+      <div class="side-group" style="margin-top: 12px;">AI 陪练</div>
+      <div class="side-item">产品知识问答 <span class="count">待开始</span></div>
+      <div class="side-item">客户异议处理 <span class="count">待开始</span></div>
+      <div class="side-item">方案汇报演练 <span class="count">待开始</span></div>
+      <div class="side-item">客户拜访全流程 <span class="count">待开始</span></div>
+      <div class="side-group" style="margin-top: 12px;">数据洞察</div>
+      <div class="side-item">数据复盘 <span class="count"></span></div>
+      <div class="side-item">AI 助教问答 <span class="count">随时</span></div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+      <div class="toast">
+        <span>✓</span>
+        <span><b>AI 已为王磊生成专属 30 天上岗计划</b> · 基于简历 / 3 轮面试评价 / 9 维测评 / AI 面试官记录 / 销售 L3 任职资格 · 黄浩宇已收到带教邀请</span>
+      </div>
+
+      <!-- Profile hero -->
+      <div class="profile-hero">
+        <div class="ph-row">
+          <div class="ph-avatar">王</div>
+          <div style="flex: 1;">
+            <div class="ph-name">王 磊 <span style="font-size: 13px; opacity: 0.75; font-weight: 400; margin-left: 8px;">销售部 · 区域销售</span></div>
+            <div class="ph-sub">24 岁 · 北京邮电大学 · 前互联网运营 2 年 · CET-6 · 入职第 1 天</div>
+          </div>
+          <div style="font-size: 11px; opacity: 0.8; text-align: right;">
+            <div>人才画像匹配度</div>
+            <div style="font-size: 28px; font-weight: 600; margin-top: 2px;">87<span style="font-size: 14px; opacity: 0.7;">%</span></div>
+          </div>
+        </div>
+        <div class="ph-tags">
+          <span class="ph-tag">💡 学习敏捷度 9.2（顶尖）</span>
+          <span class="ph-tag">❤️ 客户同理心 8.8</span>
+          <span class="ph-tag">📊 数据敏感度 8.5</span>
+          <span class="ph-tag">⚠️ 无 To B 销售经验</span>
+          <span class="ph-tag">⚠️ 方案化思维待补强</span>
+          <span class="ph-tag">🎯 对 Retention 方向兴奋</span>
+        </div>
+        <div class="ph-stats">
+          <div class="ph-stat">
+            <div class="ph-stat-val">30<span style="font-size: 12px; opacity: 0.7;"> 天</span></div>
+            <div class="ph-stat-lbl">上岗周期</div>
+          </div>
+          <div class="ph-stat">
+            <div class="ph-stat-val">19<span style="font-size: 12px; opacity: 0.7;"> 项</span></div>
+            <div class="ph-stat-lbl">培养动作</div>
+          </div>
+          <div class="ph-stat">
+            <div class="ph-stat-val">3<span style="font-size: 12px; opacity: 0.7;"> 关</span></div>
+            <div class="ph-stat-lbl">独立上岗测评</div>
+          </div>
+          <div class="ph-stat">
+            <div class="ph-stat-val">¥ 2.4K</div>
+            <div class="ph-stat-lbl">预算成本</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress strip -->
+      <div class="progress-strip">
+        <div class="ps-cell">
+          <div class="ps-num">Day 1<span class="sub">/ 30</span></div>
+          <div class="ps-lbl">当前进度</div>
+          <div class="ps-delta">3% · 开营中</div>
+        </div>
+        <div class="ps-cell">
+          <div class="ps-num">0<span class="sub">/ 19</span></div>
+          <div class="ps-lbl">完成任务</div>
+        </div>
+        <div class="ps-cell">
+          <div class="ps-num">—</div>
+          <div class="ps-lbl">当前能力分</div>
+          <div class="ps-delta" style="color: #94A3B8;">待首次测评</div>
+        </div>
+        <div class="ps-cell">
+          <div class="ps-num">Day 10</div>
+          <div class="ps-lbl">下一关卡</div>
+          <div class="ps-delta">🏆 产品知识测</div>
+        </div>
+        <div class="ps-cell">
+          <div class="ps-num">健康</div>
+          <div class="ps-lbl">项目风险</div>
+          <div class="ps-delta">🟢 按计划推进</div>
+        </div>
+      </div>
+
+      <!-- Calendar + Capability -->
+      <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 14px;">
+
+        <!-- Calendar card -->
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-hd">
+            <div class="card-title">📅 30 天学习日历</div>
+            <div class="card-hint">点击可查看每日任务</div>
+          </div>
+          <div class="card-body">
+            <div class="calendar" id="cal"></div>
+            <div class="cal-legend">
+              <span><span class="cal-legend-dot" style="background: #F5F3FF;"></span>W1 入模子</span>
+              <span><span class="cal-legend-dot" style="background: #EFF6FF;"></span>W2 练动作</span>
+              <span><span class="cal-legend-dot" style="background: #ECFDF5;"></span>W3 上战场</span>
+              <span><span class="cal-legend-dot" style="background: #FFFBEB;"></span>W4 独立闭环</span>
+              <span><span class="cal-legend-dot" style="background: linear-gradient(135deg, #10B981, #059669);"></span>已完成</span>
+              <span>🏆 关卡日</span>
+              <span><span class="cal-legend-dot" style="border: 2px solid #7C3AED; background: transparent;"></span>今天</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Capability -->
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-hd">
+            <div class="card-title">📊 能力画像（9 维 · 黑线为销售 L3 达标线）</div>
+          </div>
+          <div class="card-body">
+            <div class="cap-list" id="capList"></div>
+            <div style="font-size: 11px; color: #8C8C8C; margin-top: 12px; line-height: 1.6;">
+              数据来源：<b>9 维测评 + 3 轮面试评价 + AI 面试官记录</b>。30 天后将由 AI 重新出具一份测评对比报告。
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- AI Insight -->
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">🧠 AI 个性化培养思路</div>
+          <div class="card-hint">基于王磊独有特征生成</div>
+        </div>
+        <div class="card-body">
+          <div class="ai-insight">
+            <div class="ai-insight-hd">✨ 为什么王磊需要这套计划？</div>
+            <ul>
+              <li>他 <span class="hi">学习敏捷度 9.2（顶尖）</span> 但 To B 产品和销售方法论从 0 起步 —— 所以 W1 密集灌输产品 + 方法论，让他 <b>前 10 天打满 8h/天、后 20 天逐步减到 4h</b>，比班级平均节奏更激进。</li>
+              <li>AI 面试官记录显示：他 <span class="hi">对"用户留存"天然兴奋</span> —— 我们把 <b>SaaS 产品的 Retention 模块</b> 设为他的破冰课，比从产品大纲讲起更容易入门。</li>
+              <li>方案化思维弱（5.5）+ 异议处理弱（4.8）—— 这 2 项是他过去运营岗未被训练的。我们在 W2–W3 <b>额外安排 4 场 AI 陪练</b>，单独补这两块。</li>
+              <li>客户同理心 8.8（强项）—— 不安排"同理心训练课"，而是让他 W3 直接跟师傅出 <b>3 次真实客户拜访</b>，把强项快速迁移到新场景。</li>
+              <li>为他匹配的师傅 <span class="hi">黄浩宇（92% 相似度）</span>：3 年前同样从互联网转销售、半年做到 L3，背景路径最接近 —— 他的成长笔记将直接开放给王磊参考。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Courses + Mentor -->
+      <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px;">
+
+        <!-- Courses -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">📚 学习路径（12 门课 + 4 场 AI 陪练 + 3 次客户陪访）</div>
+            <div class="card-hint">按周展开</div>
+          </div>
+          <div class="card-body">
+            <div class="week-nav">
+              <span class="week-chip active" onclick="showWeek(1, this)">W1 入模子</span>
+              <span class="week-chip" onclick="showWeek(2, this)">W2 练动作</span>
+              <span class="week-chip" onclick="showWeek(3, this)">W3 上战场</span>
+              <span class="week-chip" onclick="showWeek(4, this)">W4 独立闭环</span>
+            </div>
+            <div id="courseList" class="course-list"></div>
+          </div>
+        </div>
+
+        <!-- Mentor -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">👥 你的师傅 · 黄浩宇</div>
+            <div class="card-hint" style="color: #F59E0B;">✨ 92% 路径相似</div>
+          </div>
+          <div class="card-body">
+            <div class="mentor-card">
+              <div class="mentor-avatar">黄</div>
+              <div class="mentor-main">
+                <div class="mentor-name">黄浩宇 <span style="font-weight: 400; font-size: 12px; color: #78716C; margin-left: 4px;">销售高级经理 · 华北区</span></div>
+                <div class="mentor-sub">28 岁 · 互联网运营 → 销售 3 年 · 去年 TOP10% · 带过 2 名新人</div>
+                <div class="mentor-why">
+                  <b>为什么是他</b>：同样毕业于 985、同样从互联网转销售、半年做到 L3，成长路径与王磊高度重合。主动表达过「愿意带新人」。
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <div class="mentor-score">92%</div>
+                <div style="font-size: 10px; color: #78716C;">匹配度</div>
+              </div>
+            </div>
+
+            <div style="margin-top: 14px;">
+              <div style="font-size: 12px; color: #475569; margin-bottom: 8px; font-weight: 500;">📝 黄浩宇的带教 Checklist</div>
+              <div style="display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #1F2937;"><span style="color: #10B981;">✓</span><span style="flex: 1;">Day 1 · 1v1 破冰 & 介绍销售部文化</span><span style="color: #8C8C8C; font-size: 11px;">30min</span></div>
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #1F2937;"><span style="color: #CBD5E1;">○</span><span style="flex: 1;">W1 · 分享自己的"从运营转销售"笔记</span><span style="color: #8C8C8C; font-size: 11px;">1h</span></div>
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #1F2937;"><span style="color: #CBD5E1;">○</span><span style="flex: 1;">W2 · 产品知识模拟考督学</span><span style="color: #8C8C8C; font-size: 11px;">30min</span></div>
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #1F2937;"><span style="color: #CBD5E1;">○</span><span style="flex: 1;">W3 · 带王磊出 3 次真实客户</span><span style="color: #8C8C8C; font-size: 11px;">半天 × 3</span></div>
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #1F2937;"><span style="color: #CBD5E1;">○</span><span style="flex: 1;">W4 · 独立上岗前的最终复盘</span><span style="color: #8C8C8C; font-size: 11px;">1h</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Checkpoints -->
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">🎯 3 个上岗关卡（必须通过才能独立跟进客户）</div>
+          <div class="card-hint">每关由"AI 考官 + 师傅"共同评分</div>
+        </div>
+        <div class="card-body">
+          <div class="cp-timeline">
+            <div class="cp-item upcoming">
+              <div class="cp-day"><span>📍</span>Day 10 · 2026.04.25</div>
+              <div class="cp-title">关卡 1 · 产品知识测 <span class="cp-badge upcoming" style="margin-left: 4px;">即将开始</span></div>
+              <div class="cp-desc">10 道场景题 + AI 产品问答陪练 20 min，考察 SaaS 产品的 Retention / Onboarding / Pricing 3 个核心模块。</div>
+              <div class="cp-meta">
+                <span>📊 通过线 80</span>
+                <span>🎙 AI 考官</span>
+                <span>👤 黄浩宇 复评</span>
+              </div>
+            </div>
+            <div class="cp-item">
+              <div class="cp-day"><span>📍</span>Day 20 · 2026.05.05</div>
+              <div class="cp-title">关卡 2 · 销售方法论通关 <span class="cp-badge future" style="margin-left: 4px;">未开始</span></div>
+              <div class="cp-desc">AI 陪练模拟一个完整的客户拜访：开场 → 需求挖掘 → 方案汇报 → 异议处理 → 下一步。重点看异议处理和方案化表达。</div>
+              <div class="cp-meta">
+                <span>📊 通过线 75</span>
+                <span>🎙 AI 陪练</span>
+                <span>🎧 全程录音</span>
+              </div>
+            </div>
+            <div class="cp-item">
+              <div class="cp-day"><span>📍</span>Day 30 · 2026.05.15</div>
+              <div class="cp-title">关卡 3 · 独立上岗答辩 <span class="cp-badge future" style="margin-left: 4px;">未开始</span></div>
+              <div class="cp-desc">提交 1 个真实客户的销售方案 + 15 min 现场答辩，由销售 VP + 师傅 + AI 三方评分。通过即可独立跟进客户。</div>
+              <div class="cp-meta">
+                <span>📊 通过线 85</span>
+                <span>👥 VP + 师傅 + AI</span>
+                <span>🎯 决定是否转正</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prediction -->
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">🔮 AI 对本项目的预测</div>
+          <div class="card-hint">基于 247 个销售新人历史数据</div>
+        </div>
+        <div class="card-body" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+          <div style="background: #F8FAFC; border-radius: 8px; padding: 14px;">
+            <div style="font-size: 11px; color: #8C8C8C;">30 天后能力分（预测）</div>
+            <div style="font-size: 22px; font-weight: 600; color: #7C3AED; margin-top: 4px;">7.4 <span style="font-size: 12px; color: #10B981;">↑ 2.6</span></div>
+            <div style="font-size: 11px; color: #64748B; margin-top: 4px;">班级 Top 25%</div>
+          </div>
+          <div style="background: #F8FAFC; border-radius: 8px; padding: 14px;">
+            <div style="font-size: 11px; color: #8C8C8C;">独立上岗通过概率</div>
+            <div style="font-size: 22px; font-weight: 600; color: #10B981; margin-top: 4px;">78%</div>
+            <div style="font-size: 11px; color: #64748B; margin-top: 4px;">同类新人平均 52%</div>
+          </div>
+          <div style="background: #F8FAFC; border-radius: 8px; padding: 14px;">
+            <div style="font-size: 11px; color: #8C8C8C;">首单产出时间</div>
+            <div style="font-size: 22px; font-weight: 600; color: #F59E0B; margin-top: 4px;">约 45 天</div>
+            <div style="font-size: 11px; color: #64748B; margin-top: 4px;">比平均提前 18 天</div>
+          </div>
+          <div style="background: #F8FAFC; border-radius: 8px; padding: 14px;">
+            <div style="font-size: 11px; color: #8C8C8C;">1 年保留概率</div>
+            <div style="font-size: 22px; font-weight: 600; color: #7C3AED; margin-top: 4px;">83%</div>
+            <div style="font-size: 11px; color: #64748B; margin-top: 4px;">+ 师傅带教 +19%</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== STUDENT VIEW ========== -->
+<div id="studentView" class="hidden">
+
+  <div class="stu-wrap">
+
+    <!-- Main col -->
+    <div>
+      <!-- Hero -->
+      <div class="stu-hero">
+        <h2>👋 王磊，欢迎加入销售部！</h2>
+        <div class="sub">你的 30 天个性化上岗计划已就位。这不是标准新人模板 —— 是 AI 为你<b>独立定制</b>的一条路径。</div>
+        <div class="stu-hero-row">
+          <div class="stu-hero-box">
+            <div class="lbl">你的师傅</div>
+            <div class="val">黄浩宇 · 销售高级经理</div>
+            <div style="font-size: 11px; opacity: 0.75; margin-top: 2px;">92% 匹配 · 微信已建联</div>
+          </div>
+          <div class="stu-hero-box">
+            <div class="lbl">下一关卡</div>
+            <div class="val">Day 10 · 产品知识测</div>
+            <div style="font-size: 11px; opacity: 0.75; margin-top: 2px;">还有 9 天</div>
+          </div>
+          <div class="stu-hero-box">
+            <div class="lbl">今日状态</div>
+            <div class="val">Day 1 · 开营 🎉</div>
+            <div style="font-size: 11px; opacity: 0.75; margin-top: 2px;">2 项任务待完成</div>
+          </div>
+        </div>
+        <div class="stu-progress-line">
+          <div class="row"><span>30 天进度</span><span>Day 1 / 30 · 3%</span></div>
+          <div class="bar"><div class="fill" style="width: 3%;"></div></div>
+        </div>
+      </div>
+
+      <!-- Today's tasks -->
+      <div class="today-card">
+        <div class="today-head">
+          <h3>☀️ 今日任务 · Day 1</h3>
+          <span style="font-size: 12px; color: #8C8C8C;">2 项 · 预计 2h</span>
+        </div>
+        <div class="today-list">
+          <div class="today-item">
+            <div>
+              <div class="today-time">10:00</div>
+              <div style="font-size: 10px; color: #8C8C8C;">30 min</div>
+            </div>
+            <div>
+              <div class="today-title">🤝 和师傅黄浩宇 1v1 破冰</div>
+              <div class="today-sub">会议室 · 2F-A206 · 带上你准备的 3 个问题</div>
+            </div>
+            <button class="today-btn done">已预约 ✓</button>
+          </div>
+          <div class="today-item">
+            <div>
+              <div class="today-time">14:00</div>
+              <div style="font-size: 10px; color: #8C8C8C;">1h</div>
+            </div>
+            <div>
+              <div class="today-title">🎬 学 · 销售部文化 & 组织架构</div>
+              <div class="today-sub">AI 为你挑的破冰课 · 含 6 道随堂测</div>
+            </div>
+            <button class="today-btn">去学习 →</button>
+          </div>
+          <div class="today-item">
+            <div>
+              <div class="today-time">16:30</div>
+              <div style="font-size: 10px; color: #8C8C8C;">30 min</div>
+            </div>
+            <div>
+              <div class="today-title">🎯 SaaS 产品 · Retention 入门</div>
+              <div class="today-sub">AI 发现你对"用户留存"天然兴奋 —— 从这切产品最轻松</div>
+            </div>
+            <button class="today-btn">去学习 →</button>
+          </div>
+          <div class="today-item">
+            <div>
+              <div class="today-time">每日</div>
+              <div style="font-size: 10px; color: #8C8C8C;">5 min</div>
+            </div>
+            <div>
+              <div class="today-title">✍️ 晚 8 点前：今日小结（1 段话）</div>
+              <div class="today-sub">AI 会帮你自动整理成周复盘</div>
+            </div>
+            <button class="today-btn later">稍后提醒</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- This week -->
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">📅 本周计划（W1 · 入模子）</div>
+          <div class="card-hint">8h / 天 · AI 认为你能扛得住</div>
+        </div>
+        <div class="card-body">
+          <div class="course-list">
+            <div class="course-item">
+              <div class="course-icon c1">📘</div>
+              <div>
+                <div class="course-name">销售部文化 & 组织架构</div>
+                <div class="course-meta">破冰课 · 1h · 含 6 道随堂测</div>
+              </div>
+              <span class="course-week">Day 1</span>
+              <span class="course-status inprog">进行中</span>
+            </div>
+            <div class="course-item">
+              <div class="course-icon c3">🎯</div>
+              <div>
+                <div class="course-name">SaaS 产品速成 · Retention 起步</div>
+                <div class="course-meta">3 课时 · 按你的兴趣点切入</div>
+              </div>
+              <span class="course-week">Day 1–3</span>
+              <span class="course-status todo">未开始</span>
+            </div>
+            <div class="course-item">
+              <div class="course-icon c3">🎯</div>
+              <div>
+                <div class="course-name">SaaS 产品 · Onboarding & Pricing</div>
+                <div class="course-meta">3 课时 · 黄浩宇的注解版</div>
+              </div>
+              <span class="course-week">Day 4–6</span>
+              <span class="course-status todo">未开始</span>
+            </div>
+            <div class="course-item">
+              <div class="course-icon c1">📘</div>
+              <div>
+                <div class="course-name">销售方法论 · SPIN 提问法</div>
+                <div class="course-meta">2 课时 + 课后 AI 问答</div>
+              </div>
+              <span class="course-week">Day 6–7</span>
+              <span class="course-status todo">未开始</span>
+            </div>
+            <div class="course-item">
+              <div class="course-icon c4">🏆</div>
+              <div>
+                <div class="course-name">关卡 1 · 产品知识测</div>
+                <div class="course-meta">10 道场景题 + 20 min AI 陪练 · 通过线 80</div>
+              </div>
+              <span class="course-week">Day 10</span>
+              <span class="course-status todo">未开始</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Coach hint -->
+      <div class="stu-ai-hint">
+        <h4>🤖 你的 AI 学习助教</h4>
+        <div class="msg">
+          我会陪你走完这 30 天。任何关于产品、客户、销售方法论的问题，随时问我。遇到不会的，我不会直接给答案 —— 我会用 <b>苏格拉底式提问</b> 引你自己想出来（AI 面试官记录显示这是你最佳的学习方式）。
+        </div>
+        <span class="btn">💬 和 AI 助教聊聊 →</span>
+      </div>
+    </div>
+
+    <!-- Side col -->
+    <div>
+
+      <!-- Milestone -->
+      <div class="stu-milestone">
+        <div class="count">9</div>
+        <div class="lbl">天后迎来第 1 关：产品知识测</div>
+        <div class="desc">通过后可以解锁关卡 2。现在每天把产品课啃完就行，AI 会帮你提前做 3 套模拟题。</div>
+      </div>
+
+      <!-- Mentor -->
+      <div class="side-card">
+        <h4>👥 你的师傅</h4>
+        <div class="stu-mentor">
+          <div class="avatar">黄</div>
+          <div style="flex: 1;">
+            <div class="name">黄浩宇</div>
+            <div class="pos">销售高级经理 · 华北区</div>
+            <div class="talk">"我 3 年前和你一样从运营转销售，半年做到 L3。我踩过的坑会全部告诉你。明早 10:00 见 ☕"</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="side-card">
+        <h4>🏆 我的成就</h4>
+        <div class="achievement-row">
+          <div class="ach-box"><div class="ach-val">0</div><div class="ach-lbl">已完成关卡</div></div>
+          <div class="ach-box"><div class="ach-val">0</div><div class="ach-lbl">AI 陪练对局</div></div>
+          <div class="ach-box"><div class="ach-val">0</div><div class="ach-lbl">出勤客户拜访</div></div>
+          <div class="ach-box"><div class="ach-val">2</div><div class="ach-lbl">勋章（今日解锁）</div></div>
+        </div>
+        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed #E2E8F0;">
+          <div style="font-size: 12px; color: #475569; font-weight: 500; margin-bottom: 8px;">今日解锁</div>
+          <div style="display: flex; gap: 8px;">
+            <div style="text-align: center; flex: 1;">
+              <div style="width: 44px; height: 44px; margin: 0 auto; border-radius: 10px; background: linear-gradient(135deg, #FEF3C7, #F59E0B); display: flex; align-items: center; justify-content: center; font-size: 22px;">🎉</div>
+              <div style="font-size: 10px; color: #64748B; margin-top: 4px;">启程</div>
+            </div>
+            <div style="text-align: center; flex: 1;">
+              <div style="width: 44px; height: 44px; margin: 0 auto; border-radius: 10px; background: linear-gradient(135deg, #DDD6FE, #7C3AED); display: flex; align-items: center; justify-content: center; font-size: 22px;">✨</div>
+              <div style="font-size: 10px; color: #64748B; margin-top: 4px;">独一无二</div>
+            </div>
+            <div style="text-align: center; flex: 1; opacity: 0.35;">
+              <div style="width: 44px; height: 44px; margin: 0 auto; border-radius: 10px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; font-size: 22px;">🔒</div>
+              <div style="font-size: 10px; color: #64748B; margin-top: 4px;">产品初通</div>
+            </div>
+            <div style="text-align: center; flex: 1; opacity: 0.35;">
+              <div style="width: 44px; height: 44px; margin: 0 auto; border-radius: 10px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; font-size: 22px;">🔒</div>
+              <div style="font-size: 10px; color: #64748B; margin-top: 4px;">第一单</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Capability mini -->
+      <div class="side-card">
+        <h4>📊 我的能力画像</h4>
+        <div style="font-size: 11px; color: #8C8C8C; margin-bottom: 8px;">这是 AI 对你的起点诊断 · 30 天后会再测一次</div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 11.5px;">
+          <div style="display: flex; justify-content: space-between;"><span style="color: #10B981;">✓ 学习敏捷度</span><span style="font-weight: 600;">9.2</span></div>
+          <div style="display: flex; justify-content: space-between;"><span style="color: #10B981;">✓ 客户同理心</span><span style="font-weight: 600;">8.8</span></div>
+          <div style="display: flex; justify-content: space-between;"><span style="color: #10B981;">✓ 数据敏感度</span><span style="font-weight: 600;">8.5</span></div>
+          <div style="display: flex; justify-content: space-between;"><span style="color: #EF4444;">⚠ To B 产品</span><span style="font-weight: 600;">3.2</span></div>
+          <div style="display: flex; justify-content: space-between;"><span style="color: #F59E0B;">⚠ 方案化思维</span><span style="font-weight: 600;">5.5</span></div>
+          <div style="display: flex; justify-content: space-between;"><span style="color: #EF4444;">⚠ 异议处理</span><span style="font-weight: 600;">4.8</span></div>
+        </div>
+        <div style="margin-top: 12px; font-size: 11px; color: #64748B; line-height: 1.5;">
+          💡 这 30 天的重点在 <b style="color: #7C3AED;">3 项红色能力</b> —— AI 已把它们编织进每一周计划。
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<script>
+  // ========== Mode switching ==========
+  function switchMode(mode) {
+    const url = new URL(window.location.href);
+    if (mode === 'student') {
+      url.searchParams.set('view', 'student');
+    } else {
+      url.searchParams.delete('view');
+    }
+    window.history.replaceState({}, '', url);
+    applyMode();
+  }
+  function applyMode() {
+    const params = new URLSearchParams(window.location.search);
+    const isStudent = params.get('view') === 'student';
+    document.getElementById('adminView').classList.toggle('hidden', isStudent);
+    document.getElementById('studentView').classList.toggle('hidden', !isStudent);
+    document.getElementById('previewRibbon').classList.toggle('hidden', !isStudent);
+  }
+  applyMode();
+
+  // ========== Capability list (admin view) ==========
+  const caps = [
+    { name: '学习敏捷度', val: 9.2, target: 7.0, type: 'strong' },
+    { name: '客户同理心', val: 8.8, target: 7.5, type: 'strong' },
+    { name: '数据敏感度', val: 8.5, target: 7.0, type: 'strong' },
+    { name: '执行力',     val: 7.8, target: 8.0, type: 'ok' },
+    { name: '沟通表达',   val: 7.2, target: 7.5, type: 'ok' },
+    { name: '压力抗性',   val: 6.8, target: 7.0, type: 'ok' },
+    { name: '方案化思维', val: 5.5, target: 7.5, type: 'gap' },
+    { name: '异议处理',   val: 4.8, target: 7.5, type: 'gap' },
+    { name: 'To B 产品',  val: 3.2, target: 8.0, type: 'gap' }
+  ];
+  const capList = document.getElementById('capList');
+  caps.forEach(c => {
+    const pct = (c.val / 10) * 100;
+    const tPct = (c.target / 10) * 100;
+    const color = c.type === 'gap' ? 'linear-gradient(90deg, #EF4444, #F97316)'
+                 : c.type === 'strong' ? 'linear-gradient(90deg, #10B981, #059669)'
+                 : 'linear-gradient(90deg, #7C3AED, #EC4899)';
+    capList.innerHTML += `
+      <div class="cap-item">
+        <div class="cap-name">${c.name}</div>
+        <div class="cap-bar">
+          <div class="fill" style="width: ${pct}%; background: ${color};"></div>
+          <div class="target" style="left: ${tPct}%;"></div>
+        </div>
+        <div class="cap-val">${c.val}<span class="t">/${c.target}</span></div>
+      </div>
+    `;
+  });
+
+  // ========== Calendar (admin view) ==========
+  (function renderCalendar() {
+    const cal = document.getElementById('cal');
+    if (!cal) return;
+    const heads = ['一', '二', '三', '四', '五', '六', '日'];
+    heads.forEach(h => {
+      const d = document.createElement('div');
+      d.className = 'cal-head';
+      d.textContent = h;
+      cal.appendChild(d);
+    });
+    // Day 1 = Thu, April 16 (index 3 in Mon-Sun)
+    // Start offset: 3 empties (Mon Tue Wed)
+    for (let i = 0; i < 3; i++) {
+      const e = document.createElement('div');
+      e.className = 'cal-day empty';
+      cal.appendChild(e);
+    }
+    const labels = {
+      1:  '开营',
+      2:  'Retention',
+      3:  'SaaS 产品',
+      4:  'Onboarding',
+      5:  'Pricing',
+      6:  'SPIN',
+      7:  '周复盘',
+      8:  'AI 陪练',
+      9:  '师傅陪访',
+      10: '🏆关卡 1',
+      11: '方案化',
+      12: '异议处理',
+      13: '演练',
+      14: '周复盘',
+      15: '客户 1',
+      16: '复盘',
+      17: '客户 2',
+      18: '复盘',
+      19: '客户 3',
+      20: '🏆关卡 2',
+      21: '周复盘',
+      22: '方案打磨',
+      23: '实战',
+      24: '实战',
+      25: '实战',
+      26: '复盘',
+      27: '终答准备',
+      28: '模拟答辩',
+      29: '最终复盘',
+      30: '🏆关卡 3',
+    };
+    for (let d = 1; d <= 30; d++) {
+      const el = document.createElement('div');
+      let week = d <= 7 ? 'w1' : d <= 14 ? 'w2' : d <= 21 ? 'w3' : 'w4';
+      el.className = 'cal-day ' + week;
+      // Day of week (Apr 16 is Thursday, so Day 1 = Thu; weekends: Day 2 (Sat) wait recalc
+      // Actually Apr 16 2026 is Thursday. Day 1 = Thu, Day 2 = Fri, Day 3 = Sat, Day 4 = Sun...
+      // Let's add `rest` class for weekends: Day 3, 4, 10, 11, 17, 18, 24, 25
+      // But we already mark Day 10/20 as milestones, don't rest
+      const restDays = [3, 4, 10, 11, 17, 18, 24, 25];
+      // Override: keep weekends visible but faded unless milestone
+      if ([10, 20, 30].includes(d)) {
+        el.classList.add('milestone');
+      }
+      if (d === 1) el.classList.add('today');
+      el.innerHTML = `<div class="d">D${d}</div><div class="lbl">${labels[d] || ''}</div>`;
+      cal.appendChild(el);
+    }
+  })();
+
+  // ========== Courses (admin view) ==========
+  const courses = {
+    1: [
+      { icon: '📘', iconCls: 'c1', name: '销售部文化 & 组织架构', meta: '破冰课 · 1h', day: 'Day 1', status: 'inprog', statusLabel: '进行中' },
+      { icon: '🎯', iconCls: 'c3', name: 'SaaS 产品速成 · Retention 起步', meta: '3 课时 · 按兴趣点切入', day: 'Day 1–3', status: 'todo', statusLabel: '未开始' },
+      { icon: '🎯', iconCls: 'c3', name: 'SaaS 产品 · Onboarding & Pricing', meta: '3 课时 · 黄浩宇注解版', day: 'Day 4–6', status: 'todo', statusLabel: '未开始' },
+      { icon: '📘', iconCls: 'c1', name: '销售方法论 · SPIN 提问法', meta: '2 课时 + AI 问答', day: 'Day 6–7', status: 'todo', statusLabel: '未开始' },
+      { icon: '🏆', iconCls: 'c4', name: '关卡 1 · 产品知识测', meta: 'AI 陪练 20min + 10 道场景题', day: 'Day 10', status: 'todo', statusLabel: '未开始' }
+    ],
+    2: [
+      { icon: '📘', iconCls: 'c1', name: '销售方法论 · FAB 与价值表达', meta: '2 课时', day: 'Day 8–9', status: 'todo', statusLabel: '未开始' },
+      { icon: '🎙', iconCls: 'c3', name: 'AI 陪练 · 方案化思维', meta: '4 场 × 20min · 补短板', day: 'Day 11–13', status: 'todo', statusLabel: '未开始' },
+      { icon: '🎙', iconCls: 'c3', name: 'AI 陪练 · 客户异议处理', meta: '4 场 × 20min · 补短板', day: 'Day 12–14', status: 'todo', statusLabel: '未开始' },
+      { icon: '📘', iconCls: 'c1', name: '销售方法论 · Challenger 销售', meta: '2 课时', day: 'Day 13–14', status: 'todo', statusLabel: '未开始' },
+      { icon: '📝', iconCls: 'c2', name: '周复盘 · 和师傅 1v1', meta: '30min · 黄浩宇主持', day: 'Day 14', status: 'todo', statusLabel: '未开始' }
+    ],
+    3: [
+      { icon: '🚗', iconCls: 'c2', name: '跟师傅出真实客户 · 1', meta: '半天 · 只观察 + 复盘', day: 'Day 15', status: 'todo', statusLabel: '未开始' },
+      { icon: '🚗', iconCls: 'c2', name: '跟师傅出真实客户 · 2', meta: '半天 · 由你开场 10min', day: 'Day 17', status: 'todo', statusLabel: '未开始' },
+      { icon: '🚗', iconCls: 'c2', name: '跟师傅出真实客户 · 3', meta: '半天 · 你主讲，师傅兜底', day: 'Day 19', status: 'todo', statusLabel: '未开始' },
+      { icon: '🎙', iconCls: 'c3', name: 'AI 陪练 · 客户拜访全流程', meta: '40min × 2 场', day: 'Day 16, 18', status: 'todo', statusLabel: '未开始' },
+      { icon: '🏆', iconCls: 'c4', name: '关卡 2 · 销售方法论通关', meta: 'AI 考官 + 师傅复评', day: 'Day 20', status: 'todo', statusLabel: '未开始' }
+    ],
+    4: [
+      { icon: '📘', iconCls: 'c1', name: '客户画像 & 需求挖掘', meta: '2 课时 · 深化', day: 'Day 22–23', status: 'todo', statusLabel: '未开始' },
+      { icon: '🎙', iconCls: 'c3', name: 'AI 陪练 · 方案汇报演练', meta: '30min × 3 场', day: 'Day 23–25', status: 'todo', statusLabel: '未开始' },
+      { icon: '📝', iconCls: 'c2', name: '独立跟进 1 个真实客户', meta: '师傅在身后兜底', day: 'Day 26–29', status: 'todo', statusLabel: '未开始' },
+      { icon: '📝', iconCls: 'c2', name: '终答模拟 · 和师傅预演', meta: '1h', day: 'Day 28', status: 'todo', statusLabel: '未开始' },
+      { icon: '🏆', iconCls: 'c4', name: '关卡 3 · 独立上岗答辩', meta: 'VP + 师傅 + AI 三方', day: 'Day 30', status: 'todo', statusLabel: '未开始' }
+    ]
+  };
+  function showWeek(w, el) {
+    document.querySelectorAll('.week-chip').forEach(c => c.classList.remove('active'));
+    if (el) el.classList.add('active');
+    const list = document.getElementById('courseList');
+    list.innerHTML = '';
+    courses[w].forEach(c => {
+      list.innerHTML += `
+        <div class="course-item">
+          <div class="course-icon ${c.iconCls}">${c.icon}</div>
+          <div>
+            <div class="course-name">${c.name}</div>
+            <div class="course-meta">${c.meta}</div>
+          </div>
+          <span class="course-week">${c.day}</span>
+          <span class="course-status ${c.status}">${c.statusLabel}</span>
+        </div>
+      `;
+    });
+  }
+  showWeek(1);
+</script>
+</body>
+</html>

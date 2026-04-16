@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>领导力加速营 2026 Q2 · 培训管理</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html, body {
+    font-family: -apple-system, "PingFang SC", "HarmonyOS Sans", "Microsoft YaHei", "Segoe UI", Inter, sans-serif;
+    background: #F5F7FA;
+    color: #1F2937;
+    font-size: 13px;
+  }
+
+  /* ===== Top project header ===== */
+  .proj-head {
+    background: #fff;
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid #EEF0F3;
+  }
+  .proj-title {
+    font-size: 18px; font-weight: 600; color: #1F2937;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .proj-icon {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: linear-gradient(135deg, #2D8CF0, #5CAAF7);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 13px;
+  }
+  .proj-badge {
+    background: #E8F4FD; color: #2D8CF0;
+    padding: 2px 10px; border-radius: 4px;
+    font-size: 12px; font-weight: 400;
+  }
+  .proj-meta {
+    display: flex; align-items: center; gap: 32px;
+    font-size: 12.5px; color: #595959;
+    margin-top: 10px;
+  }
+  .proj-meta-item {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .proj-meta-item .lbl { color: #8C8C8C; }
+  .proj-action-btn {
+    padding: 5px 14px;
+    background: #fff;
+    border: 1px solid #D9D9D9;
+    border-radius: 4px;
+    color: #595959;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .proj-action-btn:hover { color: #2D8CF0; border-color: #2D8CF0; }
+
+  /* ===== Body layout ===== */
+  .body-grid {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    background: #F5F7FA;
+  }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    background: #fff;
+    border-right: 1px solid #EEF0F3;
+    min-height: calc(100vh - 100px);
+    padding: 12px 0;
+  }
+  .side-group {
+    padding: 8px 16px 6px;
+    font-size: 13px; color: #1F2937; font-weight: 500;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer;
+  }
+  .side-group .chev { font-size: 10px; color: #8C8C8C; }
+  .side-item {
+    padding: 7px 16px 7px 32px;
+    font-size: 13px; color: #595959;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative;
+  }
+  .side-item:hover { background: #F5F7FA; color: #2D8CF0; }
+  .side-item.active {
+    background: #E8F4FD;
+    color: #2D8CF0;
+    font-weight: 500;
+  }
+  .side-item.active::before {
+    content: '';
+    position: absolute; left: 0; top: 6px; bottom: 6px;
+    width: 3px; background: #2D8CF0; border-radius: 0 2px 2px 0;
+  }
+  .side-item .count {
+    font-size: 11px; color: #8C8C8C;
+  }
+  .side-item.active .count { color: #2D8CF0; }
+
+  /* ===== Main ===== */
+  .main-tabs {
+    background: #fff;
+    padding: 0 24px;
+    border-bottom: 1px solid #EEF0F3;
+    display: flex; gap: 36px;
+  }
+  .main-tab {
+    padding: 14px 0;
+    font-size: 14px; color: #595959;
+    cursor: pointer; position: relative;
+  }
+  .main-tab:hover { color: #2D8CF0; }
+  .main-tab.active {
+    color: #2D8CF0; font-weight: 500;
+  }
+  .main-tab.active::after {
+    content: '';
+    position: absolute; bottom: -1px; left: 0; right: 0; height: 2px;
+    background: #2D8CF0; border-radius: 1px;
+  }
+
+  /* ===== Stats strip ===== */
+  .stats-strip {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid #EEF0F3;
+  }
+  .stat-cell { padding: 0 12px; border-right: 1px solid #F0F0F0; }
+  .stat-cell:last-child { border-right: none; }
+  .stat-lbl {
+    font-size: 12.5px; color: #8C8C8C; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .stat-num {
+    font-size: 22px; font-weight: 500; color: #1F2937;
+    letter-spacing: -0.01em;
+  }
+  .stat-cell .hint-ico {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #E4E7EB; color: #8C8C8C;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 9px; cursor: help;
+  }
+
+  /* ===== Filter + action bar ===== */
+  .filter-bar {
+    background: #fff;
+    padding: 14px 24px;
+    display: flex; align-items: center; gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #EEF0F3;
+  }
+  .filter {
+    padding: 5px 10px;
+    border: 1px solid #D9D9D9;
+    border-radius: 4px;
+    background: #fff;
+    font-size: 12.5px; color: #595959;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .filter:hover { border-color: #2D8CF0; color: #2D8CF0; }
+  .filter .caret { font-size: 9px; color: #8C8C8C; }
+  .filter-link {
+    color: #2D8CF0; font-size: 12.5px; cursor: pointer; margin-left: 4px;
+  }
+  .filter-link:hover { text-decoration: underline; }
+
+  .action-row-btn {
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .action-primary {
+    background: #2D8CF0; color: #fff; border: 1px solid #2D8CF0;
+  }
+  .action-primary:hover { background: #1F7ADE; }
+  .action-secondary {
+    background: #fff; color: #595959; border: 1px solid #D9D9D9;
+  }
+  .action-secondary:hover { color: #2D8CF0; border-color: #2D8CF0; }
+
+  /* ===== Table ===== */
+  .table-wrap { background: #fff; padding: 0 24px 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: #FAFBFC; }
+  thead th {
+    text-align: left;
+    padding: 11px 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #595959;
+    border-bottom: 1px solid #EEF0F3;
+  }
+  thead th.center { text-align: center; }
+  tbody td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #F0F2F5;
+    color: #1F2937;
+  }
+  tbody td.center { text-align: center; }
+  tbody tr:hover { background: #FAFBFC; }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 12px; font-weight: 500;
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+  .student-name {
+    color: #2D8CF0; cursor: pointer;
+    font-weight: 400;
+  }
+  .student-name:hover { text-decoration: underline; }
+  .status-leave { color: #2D8CF0; }
+  .row-action {
+    color: #2D8CF0; margin-right: 10px; cursor: pointer; font-size: 12.5px;
+  }
+  .row-action:hover { text-decoration: underline; }
+
+  /* ===== Pagination ===== */
+  .pagination {
+    background: #fff;
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; color: #595959;
+    border-top: 1px solid #F0F2F5;
+  }
+  .page-btn {
+    padding: 4px 10px;
+    border: 1px solid #D9D9D9;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer; color: #595959;
+    min-width: 28px; text-align: center;
+  }
+  .page-btn.active { background: #2D8CF0; color: #fff; border-color: #2D8CF0; }
+  .page-btn:hover:not(.active) { color: #2D8CF0; border-color: #2D8CF0; }
+
+  /* AI ribbon (top-right floating back link) */
+  .ai-back {
+    position: fixed; top: 14px; right: 20px;
+    background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
+    border: 1px solid #C7D2FE;
+    color: #4338CA;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.15);
+    z-index: 100;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ai-back:hover { background: linear-gradient(135deg, #E0E7FF, #EDE9FE); }
+
+  /* Floating AI assistant */
+  .ai-float {
+    position: fixed; right: 20px; bottom: 80px;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 20px;
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+    cursor: pointer; z-index: 99;
+  }
+  .ai-float-help {
+    position: fixed; right: 20px; bottom: 30px;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: #fff; border: 1px solid #E5E7EB;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #6B7280;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    cursor: pointer; z-index: 99;
+  }
+
+  /* just-created toast */
+  .toast {
+    position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, #10B981, #059669);
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 13px;
+    box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35);
+    z-index: 200;
+    display: flex; align-items: center; gap: 8px;
+    animation: slideDown .5s ease-out;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translate(-50%, -20px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- AI back link -->
+<div class="ai-back" onclick="location.href='ai-learning-v2.html'">
+  <span>✨</span>
+  <span>返回 AI Learning</span>
+</div>
+
+<!-- Just-created toast -->
+<div class="toast" id="toast">
+  <span>🎉</span>
+  <span>项目已由 AI 创建完成 · 14 位学员已收到开营通知</span>
+</div>
+
+<!-- Project header -->
+<div class="proj-head">
+  <div class="flex items-start justify-between">
+    <div>
+      <div class="proj-title">
+        <span class="proj-icon">📘</span>
+        领导力加速营 · 2026 Q2 (14 位高潜)
+        <span class="proj-badge">进行中</span>
+      </div>
+      <div class="proj-meta">
+        <div class="proj-meta-item">
+          <span>🕐</span>
+          <span class="lbl">培训时间：</span>
+          <span>2026-05-06 19:30 ~ 2026-06-28 18:00</span>
+        </div>
+        <div class="proj-meta-item">
+          <span class="lbl">班主任：</span>
+          <span>刘宇超</span>
+        </div>
+        <div class="proj-meta-item">
+          <span class="lbl">AI 共创：</span>
+          <span style="color:#6366F1;">✨ 3 分 12 秒前由 AI 自动生成</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="proj-action-btn">撤销</button>
+      <button class="proj-action-btn">编辑</button>
+      <button class="proj-action-btn">分享项目风采</button>
+    </div>
+  </div>
+</div>
+
+<!-- Body -->
+<div class="body-grid">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="side-group">
+      <span>学员管理</span>
+      <span class="chev">∧</span>
+    </div>
+    <div class="side-item active">
+      <span>学员</span>
+      <span class="count">(14)</span>
+    </div>
+    <div class="side-item"><span>带教</span></div>
+    <div class="side-item"><span>报名</span></div>
+    <div class="side-item"><span>请假</span></div>
+    <div class="side-item">
+      <span>培训日程</span>
+      <span class="count">(20)</span>
+    </div>
+
+    <div class="side-group mt-1">
+      <span>培训工具</span>
+      <span class="chev">∧</span>
+    </div>
+    <div class="side-item"><span>通知</span></div>
+    <div class="side-item"><span>公告</span></div>
+    <div class="side-item"><span>考勤</span></div>
+    <div class="side-item"><span>评估</span></div>
+    <div class="side-item"><span>评价</span></div>
+    <div class="side-item"><span>相册</span></div>
+    <div class="side-item"><span>资料</span></div>
+    <div class="side-item"><span>费用</span></div>
+    <div class="side-item"><span>证书</span></div>
+    <div class="side-item"><span>培训数据</span></div>
+    <div class="side-item"><span>设置</span></div>
+
+    <div class="side-group mt-1">
+      <span>培训总结</span>
+      <span class="chev">»</span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main>
+    <!-- Tabs -->
+    <div class="main-tabs">
+      <div class="main-tab active">学员管理</div>
+      <div class="main-tab">小组管理</div>
+      <div class="main-tab">积分大屏</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-strip">
+      <div class="stat-cell">
+        <div class="stat-lbl">学员人数 <span class="hint-ico">i</span></div>
+        <div class="stat-num">14</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-lbl">完成考勤人数 <span class="hint-ico">i</span></div>
+        <div class="stat-num">0</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-lbl">考勤完成率 <span class="hint-ico">i</span></div>
+        <div class="stat-num">0%</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-lbl">请假人数</div>
+        <div class="stat-num">0</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-lbl">毕业人数</div>
+        <div class="stat-num">0</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-lbl">毕业率</div>
+        <div class="stat-num">0%</div>
+      </div>
+    </div>
+
+    <!-- Filter + Actions -->
+    <div class="filter-bar">
+      <div class="filter"><span>姓名</span><span class="caret">▼</span></div>
+      <div class="filter"><span>所属部门</span><span class="caret">▼</span></div>
+      <div class="filter"><span>人员状态</span><span class="caret">▼</span></div>
+      <div class="filter"><span>毕业状态</span><span class="caret">▼</span></div>
+      <div class="filter"><span>淘汰状态：未淘汰</span><span class="caret">▼</span></div>
+      <span class="filter-link">高级筛选</span>
+      <span class="filter-link">清空已选</span>
+
+      <div class="ml-auto flex items-center gap-2">
+        <button class="action-row-btn action-primary">添加学员 ▼</button>
+        <button class="action-row-btn action-primary">导入学员</button>
+        <button class="action-row-btn action-primary">推送规则</button>
+        <button class="action-row-btn action-primary">提醒 ▼</button>
+        <button class="action-row-btn action-primary">毕业</button>
+        <button class="action-row-btn action-primary">更多操作 ▼</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:40px;"><input type="checkbox" /></th>
+            <th>学员</th>
+            <th>部门</th>
+            <th>职务</th>
+            <th>人员状态</th>
+            <th>请假状态</th>
+            <th>来源</th>
+            <th class="center">考勤完成次数 ⇅</th>
+            <th class="center">请假次数</th>
+            <th>毕业状态</th>
+            <th>操作 ⚙︎</th>
+          </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+      </table>
+
+      <div class="pagination">
+        <div>共 14 条</div>
+        <div class="flex items-center gap-2">
+          <select class="page-btn" style="padding:4px 8px;">
+            <option>15 条/页</option>
+          </select>
+          <button class="page-btn">上一页</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">下一页</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="ai-float" title="AI 助手">✨</div>
+<div class="ai-float-help" title="帮助">?</div>
+
+<script>
+  const students = [
+    { name: '张伟峰', dept: '销售部', title: '区域经理', color: '#F59E0B', status: '正式', leave: '无请假', source: '直接指派' },
+    { name: '李明阳', dept: '产品部', title: '高级产品经理', color: '#3B82F6', status: '正式', leave: '无请假', source: '直接指派' },
+    { name: '王雪婷', dept: '市场部', title: '市场经理', color: '#EC4899', status: '正式', leave: '无请假', source: '直接指派' },
+    { name: '刘浩然', dept: '研发中心', title: '技术专家', color: '#10B981', status: '正式', leave: '无请假', source: '直接指派' },
+    { name: '陈思雨', dept: '运营部', title: '运营经理', color: '#8B5CF6', status: '正式', leave: '无请假', source: '直接指派' },
+    { name: '杨志强', dept: '财务部', title: '财务经理', color: '#06B6D4', status: '正式', leave: '无请假', source: '直接指派' },
+    { name: '孙敏慧', dept: '人力资源部', title: 'HRBP 主管', color: '#EF4444', status: '正式', leave: '无请假', source: '直接指派' },
+    { name: '周建国', dept: '供应链', title: '供应链经理', color: '#F97316', status: '正式', leave: '无请假', source: '直接指派' },
+    { name: '林晓琳', dept: '客户成功', title: '客户成功经理', color: '#A855F7', status: '正式', leave: '无请假', source: '直接指派' },
+    { name: '马文博', dept: '解决方案', title: '解决方案架构师', color: '#14B8A6', status: '正式', leave: '无请假', source: '直接指派' },
+    { name: '赵雅静', dept: '法务合规', title: '合规经理', color: '#6366F1', status: '正式', leave: '无请假', source: '直接指派' },
+    { name: '吴天佑', dept: '数据中心', title: '数据科学家', color: '#0EA5E9', status: '正式', leave: '无请假', source: '直接指派' },
+    { name: '郑美玲', dept: '战略部', title: '战略分析师', color: '#D946EF', status: '正式', leave: '无请假', source: '直接指派' },
+    { name: '黄浩宇', dept: '销售部', title: '大客户经理', color: '#84CC16', status: '试用', leave: '无请假', source: '直接指派' },
+  ];
+
+  const tbody = document.getElementById('studentTable');
+  tbody.innerHTML = students.map(s => `
+    <tr>
+      <td><input type="checkbox" /></td>
+      <td>
+        <span class="avatar" style="background:${s.color};">${s.name.charAt(0)}</span>
+        <span class="student-name">${s.name}</span>
+      </td>
+      <td>${s.dept}</td>
+      <td>${s.title}</td>
+      <td>${s.status}</td>
+      <td><span class="status-leave">${s.leave}</span></td>
+      <td>${s.source}</td>
+      <td class="center">0/0</td>
+      <td class="center">0</td>
+      <td>未毕业</td>
+      <td>
+        <span class="row-action">毕业</span>
+        <span class="row-action">分组</span>
+        <span class="row-action">淘汰</span>
+        <span class="row-action">▼</span>
+      </td>
+    </tr>
+  `).join('');
+
+  // Toast auto-dismiss
+  setTimeout(() => {
+    const t = document.getElementById('toast');
+    if (t) { t.style.transition = 'opacity .5s'; t.style.opacity = 0; setTimeout(() => t.remove(), 500); }
+  }, 4500);
+</script>
+
+</body>
+</html>
